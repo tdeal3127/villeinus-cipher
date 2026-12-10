@@ -51,12 +51,19 @@ UPSIDE_RE = re.compile(
     re.IGNORECASE,
 )
 NOISE_RE = re.compile(
-    r"\b(?:psa\s*\d+(?:\.\d+)?\??|bgs\s*\d+(?:\.\d+)?|sgc\s*\d+(?:\.\d+)?|cgc\s*\d+(?:\.\d+)?|"
-    r"gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|ssp|sp|case\s*hit|look|l@@k|read|"
+    r"\b(?:gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|ssp|sp|case\s*hit|look|l@@k|read|"
     r"free\s*ship(?:ping)?|ship|fast|ebay|card|cards|football|basketball|baseball|rc|rookie|"
-    r"panini|topps|upper\s*deck|nfl|nba|mlb)\b",
+    r"panini|topps|upper\s*deck|nfl|nba|mlb|"
+    r"arizona|atlanta|baltimore|buffalo|carolina|chicago|cincinnati|cleveland|dallas|denver|"
+    r"detroit|green\s*bay|houston|indianapolis|jacksonville|kansas\s*city|las\s*vegas|los\s*angeles|"
+    r"miami|minnesota|new\s*england|new\s*orleans|new\s*york|philadelphia|pittsburgh|san\s*francisco|"
+    r"seattle|tampa\s*bay|tennessee|washington|"
+    r"cardinals|falcons|ravens|bills|panthers|bears|bengals|browns|cowboys|broncos|lions|"
+    r"packers|texans|colts|jaguars|chiefs|raiders|chargers|rams|dolphins|vikings|patriots|"
+    r"saints|giants|jets|eagles|steelers|49ers|niners|seahawks|buccaneers|bucs|titans|commanders)\b",
     re.IGNORECASE,
 )
+GRADE_NOISE_RE = re.compile(r"\b(?:psa|bgs|sgc|cgc)\s*\d+(?:\.\d+)?\??", re.IGNORECASE)
 
 
 def load_secret(name: str) -> str:
@@ -123,9 +130,11 @@ def classify_condition(title: str) -> str:
     return "Raw"
 
 
-def clean_title_for_comp(title: str) -> str:
+def clean_title_for_comp(title: str, cond: str = "Raw") -> str:
     cleaned = re.sub(r"[^\w\s#/\-]", " ", title or "")
     cleaned = NOISE_RE.sub(" ", cleaned)
+    if cond == "Raw":
+        cleaned = GRADE_NOISE_RE.sub(" ", cleaned)
     tokens = [t.lstrip("#") for t in cleaned.split() if len(t) > 1 or t.isdigit()]
     return " ".join(tokens[:8])
 
@@ -168,14 +177,15 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
         all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
         if all_in > MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0):
             continue
-        comp_q = clean_title_for_comp(title)
+        cond = classify_condition(title)
+        comp_q = clean_title_for_comp(title, cond)
         if len(comp_q.split()) < 3:
             continue
         out.append(
             {
                 "id": it.get("itemId") or it.get("itemWebUrl", ""),
                 "title": title,
-                "cond": classify_condition(title),
+                "cond": cond,
                 "price": price,
                 "ship": ship,
                 "all_in": all_in,
@@ -197,10 +207,14 @@ def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[
     if r.status_code != 200:
         print(f"CompSniper HTTP {r.status_code} for '{query}'")
         return 0.0, 0
+    req_tokens = [tok.lower() for tok in query.split() if len(tok) > 1]
     prices = []
     for it in r.json().get("items", []):
         title = str(it.get("title") or "")
+        t_low = title.lower()
         if JUNK_TITLE_RE.search(title):
+            continue
+        if req_tokens and not all(tok in t_low for tok in req_tokens):
             continue
         if classify_condition(title) != target_cond:
             continue
