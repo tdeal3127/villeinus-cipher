@@ -274,6 +274,7 @@ def main() -> None:
         checked += 1
 
         comp_val, comp_cnt = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
+        print(f"  [{checked}] '{cand['comp_q']}' ({cand['cond']}): {comp_cnt} comps, median ${comp_val:.2f} vs All-In ${cand['all_in']:.2f}")
         if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
             continue
         disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
