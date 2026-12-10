@@ -6,15 +6,20 @@ on:
     - cron: "*/30 0-4,12-23 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   hunt:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Restore seen_listings state
+        uses: actions/cache/restore@v4
+        with:
+          path: seen_listings.json
+          key: heist-state-${{ github.run_id }}
+          restore-keys: |
+            heist-state-
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -33,9 +38,8 @@ jobs:
         run: python heist_hunter.py
 
       - name: Save seen_listings state
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add seen_listings.json
-          git diff --cached --quiet || git commit -m "chore: update seen_listings state"
-          git push
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: seen_listings.json
+          key: heist-state-${{ github.run_id }}
