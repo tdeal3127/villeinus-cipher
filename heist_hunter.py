@@ -31,10 +31,14 @@ MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "4")) # 4 per 30-min
 MIN_COMP_COUNT = 2
 
 SEARCH_QUERIES = [
-    "NFL Prizm Silver",
-    "NFL Optic Rated Rookie",
-    "NFL Rookie Auto",
-    "NFL Select Prizm",
+    "NFL PSA 10",
+    "NFL PSA 9",
+    "NFL BGS 9.5",
+    "NFL BGS 10",
+    "NFL Auto",
+    "NFL SP",
+    "NFL SSP",
+    "NFL Case Hit",
 ]
 
 STATE_FILE = Path(__file__).parent / "seen_listings.json"
@@ -47,11 +51,11 @@ JUNK_TITLE_RE = re.compile(
     re.IGNORECASE,
 )
 UPSIDE_RE = re.compile(
-    r"\b(prizm|optic|select|mosaic|chrome|bowman|silver|holo|auto|autograph|rpa|psa|bgs|sgc|rookie|rc)\b|/\d+",
+    r"\b(psa\s*(?:9|10)|bgs\s*(?:9\.5|10)|auto|autograph|rpa|ssp|sp|case\s*hit|downtown|kaboom|color\s*blast|stained\s*glass)\b|/\d+",
     re.IGNORECASE,
 )
 NOISE_RE = re.compile(
-    r"\b(?:gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|ssp|sp|case\s*hit|look|l@@k|read|"
+    r"\b(?:gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|look|l@@k|read|"
     r"free\s*ship(?:ping)?|ship|fast|ebay|card|cards|football|basketball|baseball|rc|rookie|"
     r"panini|topps|upper\s*deck|nfl|nba|mlb|"
     r"arizona|atlanta|baltimore|buffalo|carolina|chicago|cincinnati|cleveland|dallas|denver|"
@@ -119,6 +123,8 @@ def classify_condition(title: str) -> str:
         return "PSA 10"
     if re.search(r"\bPSA\b[^\d]{0,18}\b9\b(?!\.5)", u):
         return "PSA 9"
+    if re.search(r"\b(?:BGS|BECKETT|BVG)\b[^\d]{0,18}\b10\b", u):
+        return "BGS 10"
     if re.search(r"\b(?:BGS|BECKETT|BVG)\b[^\d]{0,18}\b9\.5\b", u):
         return "BGS 9.5"
     if re.search(r"\b(?:BGS|BECKETT|BVG)\b[^\d]{0,18}\b9\b(?!\.5)", u):
@@ -178,6 +184,8 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
         if all_in > MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0):
             continue
         cond = classify_condition(title)
+        if cond == "Other Slab":
+            continue
         comp_q = clean_title_for_comp(title, cond)
         if len(comp_q.split()) < 3:
             continue
