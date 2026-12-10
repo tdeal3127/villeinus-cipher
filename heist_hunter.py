@@ -26,7 +26,7 @@ SALES_TAX_RATE = float(os.environ.get("SALES_TAX_RATE", "0.06"))  # 6% KY sales 
 EBAY_FEE_RATE = 0.1325
 OUTBOUND_SHIPPING = 4.50
 
-DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "65"))      # ~1,950/month max
+DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "35"))      # ~35 cards/day (~50-65 tokens/day, <=2k/mo)
 MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "4")) # 4 per 30-min run
 MIN_COMP_COUNT = 2
 
@@ -137,7 +137,8 @@ def classify_condition(title: str) -> str:
 
 
 def clean_title_for_comp(title: str, cond: str = "Raw") -> str:
-    cleaned = re.sub(r"[^\w\s#/\-]", " ", title or "")
+    cleaned = re.sub(r"\b\d+(/\d+)\b", r"\1", title or "")  # 071/150 -> /150 so other copies match
+    cleaned = re.sub(r"[^\w\s#/\-]", " ", cleaned)
     cleaned = NOISE_RE.sub(" ", cleaned)
     if cond == "Raw":
         cleaned = GRADE_NOISE_RE.sub(" ", cleaned)
@@ -215,7 +216,8 @@ def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[
     if r.status_code != 200:
         print(f"CompSniper HTTP {r.status_code} for '{query}'")
         return 0.0, 0
-    req_tokens = [tok.lower() for tok in query.split() if len(tok) > 1]
+    optional_tags = {"sp", "ssp", "case", "hit", "variation"}
+    req_tokens = [tok.lower() for tok in query.split() if len(tok) > 1 and tok.lower() not in optional_tags]
     prices = []
     for it in r.json().get("items", []):
         title = str(it.get("title") or "")
