@@ -1,0 +1,294 @@
+"""Autonomous eBay -> CompSniper -> Discord Deal Hunter for The Cipher.
+
+Targets 2017-present NFL Buy It Now singles that comp at $40-$90 (30-day median)
+and can be bought All-In (Price + Shipping + 6% Sales Tax) for >= 15% below comp.
+Designed to run on a GitHub Actions schedule within a ~2,000 CompSniper tokens/month budget.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import re
+import statistics
+import tomllib
+import requests
+
+# ---------------------------------------------------------------------------
+# Configuration (override via env vars if desired)
+# ---------------------------------------------------------------------------
+MIN_COMP_USD = float(os.environ.get("MIN_COMP_USD", "40.0"))
+MAX_COMP_USD = float(os.environ.get("MAX_COMP_USD", "90.0"))
+MIN_DISCOUNT_PCT = float(os.environ.get("MIN_DISCOUNT_PCT", "15.0"))
+SALES_TAX_RATE = float(os.environ.get("SALES_TAX_RATE", "0.06"))  # 6% KY sales tax
+EBAY_FEE_RATE = 0.1325
+OUTBOUND_SHIPPING = 4.50
+
+DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "65"))      # ~1,950/month max
+MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "4")) # 4 per 30-min run
+MIN_COMP_COUNT = 2
+
+SEARCH_QUERIES = [
+    "NFL Prizm Silver",
+    "NFL Optic Rated Rookie",
+    "NFL Rookie Auto",
+    "NFL Select Prizm",
+]
+
+STATE_FILE = Path(__file__).parent / "seen_listings.json"
+
+JUNK_TITLE_RE = re.compile(
+    r"\b(lot|lots|pick\s+your|you\s+pick|choose\s+your|complete\s+your\s+set|"
+    r"break|pyt|pyp|team\s+set|repack|mystery|hot\s+pack|digital|bunt|blitz|huddle|"
+    r"custom|reprint|rp|proxy|aceo|empty\s+box|box\s+only|wrapper|checklist|"
+    r"base\s+set|1\s+card\s+of|read\s+description)\b",
+    re.IGNORECASE,
+)
+UPSIDE_RE = re.compile(
+    r"\b(prizm|optic|select|mosaic|chrome|bowman|silver|holo|auto|autograph|rpa|psa|bgs|sgc|rookie|rc)\b|/\d+",
+    re.IGNORECASE,
+)
+NOISE_RE = re.compile(
+    r"\b(?:psa\s*\d+(?:\.\d+)?\??|bgs\s*\d+(?:\.\d+)?|sgc\s*\d+(?:\.\d+)?|cgc\s*\d+(?:\.\d+)?|"
+    r"gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|ssp|sp|case\s*hit|look|l@@k|read|"
+    r"free\s*ship(?:ping)?|ship|fast|ebay|card|cards|football|basketball|baseball|rc|rookie|"
+    r"panini|topps|upper\s*deck|nfl|nba|mlb)\b",
+    re.IGNORECASE,
+)
+
+
+def load_secret(name: str) -> str:
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    secrets_path = Path(__file__).parent / ".streamlit" / "secrets.toml"
+    if secrets_path.exists():
+        try:
+            with open(secrets_path, "rb") as f:
+                data = tomllib.load(f)
+            return str(data.get(name, "")).strip()
+        except Exception:
+            pass
+    return ""
+
+
+def load_state() -> dict:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if STATE_FILE.exists():
+        try:
+            data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            if data.get("date") != today:
+                data["date"] = today
+                data["comps_today"] = 0
+            data.setdefault("seen_ids", [])
+            return data
+        except Exception:
+            pass
+    return {"date": today, "comps_today": 0, "seen_ids": []}
+
+
+def save_state(state: dict) -> None:
+    state["seen_ids"] = state["seen_ids"][-2000:]
+    STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+def get_ebay_token(app_id: str, cert_id: str) -> str:
+    r = requests.post(
+        "https://api.ebay.com/identity/v1/oauth2/token",
+        auth=(app_id, cert_id),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"},
+        timeout=20,
+    )
+    r.raise_for_status()
+    return r.json()["access_token"]
+
+
+def classify_condition(title: str) -> str:
+    u = title.upper()
+    if re.search(r"\bPSA\b[^\d]{0,18}\b10\b", u):
+        return "PSA 10"
+    if re.search(r"\bPSA\b[^\d]{0,18}\b9\b(?!\.5)", u):
+        return "PSA 9"
+    if re.search(r"\b(?:BGS|BECKETT|BVG)\b[^\d]{0,18}\b9\.5\b", u):
+        return "BGS 9.5"
+    if re.search(r"\b(?:BGS|BECKETT|BVG)\b[^\d]{0,18}\b9\b(?!\.5)", u):
+        return "BGS 9"
+    if re.search(r"\bSGC\b[^\d]{0,18}\b10\b", u):
+        return "SGC 10"
+    if re.search(r"\b(?:PSA|BGS|BECKETT|SGC|CGC)\b[^\d]{0,15}\b\d+(?:\.\d+)?\b", u):
+        return "Other Slab"
+    return "Raw"
+
+
+def clean_title_for_comp(title: str) -> str:
+    cleaned = re.sub(r"[^\w\s#/\-]", " ", title or "")
+    cleaned = NOISE_RE.sub(" ", cleaned)
+    tokens = [t.lstrip("#") for t in cleaned.split() if len(t) > 1 or t.isdigit()]
+    return " ".join(tokens[:8])
+
+
+def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float) -> list[dict]:
+    r = requests.get(
+        "https://api.ebay.com/buy/browse/v1/item_summary/search",
+        headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+        params={
+            "q": query,
+            "limit": 50,
+            "category_ids": "261328",
+            "sort": "newlyListed",
+            "filter": f"buyingOptions:{{FIXED_PRICE}},price:[{ask_min:.2f}..{ask_max:.2f}],priceCurrency:USD",
+        },
+        timeout=20,
+    )
+    if r.status_code != 200:
+        print(f"eBay HTTP {r.status_code} for '{query}': {r.text[:150]}")
+        return []
+    out = []
+    for it in r.json().get("itemSummaries", []):
+        title = it.get("title", "")
+        if JUNK_TITLE_RE.search(title) or not UPSIDE_RE.search(title):
+            continue
+        yrs = [int(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", title)]
+        if yrs and max(yrs) < 2017:
+            continue
+        try:
+            price = float(it["price"]["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        ship = 0.0
+        opts = it.get("shippingOptions") or []
+        if opts:
+            try:
+                ship = float(opts[0]["shippingCost"]["value"])
+            except (KeyError, TypeError, ValueError):
+                ship = 0.0
+        all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
+        if all_in > MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0):
+            continue
+        comp_q = clean_title_for_comp(title)
+        if len(comp_q.split()) < 3:
+            continue
+        out.append(
+            {
+                "id": it.get("itemId") or it.get("itemWebUrl", ""),
+                "title": title,
+                "cond": classify_condition(title),
+                "price": price,
+                "ship": ship,
+                "all_in": all_in,
+                "comp_q": comp_q,
+                "url": it.get("itemWebUrl", ""),
+                "thumb": (it.get("thumbnailImages") or [{}])[0].get("imageUrl") or (it.get("image") or {}).get("imageUrl", ""),
+            }
+        )
+    return out
+
+
+def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[float, int]:
+    r = requests.get(
+        "https://api.compsniper.com/v1/scrape",
+        params={"keyword": query, "sold": "true", "ebaySite": "ebay.com"},
+        headers={"Authorization": f"Bearer {cs_key}"},
+        timeout=25,
+    )
+    if r.status_code != 200:
+        print(f"CompSniper HTTP {r.status_code} for '{query}'")
+        return 0.0, 0
+    prices = []
+    for it in r.json().get("items", []):
+        title = str(it.get("title") or "")
+        if JUNK_TITLE_RE.search(title):
+            continue
+        if classify_condition(title) != target_cond:
+            continue
+        try:
+            p = float(it.get("soldPrice"))
+            if p > 0:
+                prices.append(p)
+        except (TypeError, ValueError):
+            continue
+    if len(prices) < MIN_COMP_COUNT:
+        return 0.0, len(prices)
+    return float(statistics.median(prices)), len(prices)
+
+
+def send_discord_alert(webhook_url: str, cand: dict, comp_val: float, comp_cnt: int, disc_pct: float, est_net: float) -> None:
+    embed = {
+        "title": f"🔥 {disc_pct:.1f}% OFF — {cand['title'][:180]}",
+        "url": cand["url"],
+        "color": 0x9333EA,
+        "fields": [
+            {"name": "All-In (w/ 6% Tax)", "value": f"**${cand['all_in']:.2f}** (${cand['price']:.2f} + ${cand['ship']:.2f} ship)", "inline": True},
+            {"name": f"30d {cand['cond']} Median", "value": f"**${comp_val:.2f}** ({comp_cnt} comps)", "inline": True},
+            {"name": "Est. Net Profit (eBay)", "value": f"**+${est_net:.2f}**", "inline": True},
+            {"name": "Comp Query Used", "value": cand["comp_q"], "inline": False},
+        ],
+        "footer": {"text": "The Cipher • Autonomous Heist Hunter"},
+    }
+    if cand.get("thumb"):
+        embed["thumbnail"] = {"url": cand["thumb"]}
+    r = requests.post(webhook_url, json={"embeds": [embed]}, timeout=15)
+    if r.status_code >= 300:
+        print(f"Discord webhook HTTP {r.status_code}: {r.text[:150]}")
+
+
+def main() -> None:
+    app_id = load_secret("EBAY_APP_ID")
+    cert_id = load_secret("EBAY_CERT_ID")
+    cs_key = load_secret("COMPSNIPER_API_KEY")
+    webhook_url = load_secret("DISCORD_WEBHOOK_URL")
+
+    if not app_id or not cert_id or not cs_key:
+        print("Missing EBAY_APP_ID, EBAY_CERT_ID, or COMPSNIPER_API_KEY.")
+        return
+
+    state = load_state()
+    if state["comps_today"] >= DAILY_COMP_CAP:
+        print(f"Daily CompSniper cap reached ({state['comps_today']}/{DAILY_COMP_CAP}). Skipping run.")
+        return
+
+    tax_mult = 1.0 + SALES_TAX_RATE
+    ask_min = round((MIN_COMP_USD * 0.35) / tax_mult, 2)
+    ask_max = round((MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0)) / tax_mult, 2)
+
+    token = get_ebay_token(app_id, cert_id)
+    seen_set = set(state["seen_ids"])
+    candidates: list[dict] = []
+    for q in SEARCH_QUERIES:
+        for cand in fetch_ebay_candidates(token, q, ask_min, ask_max):
+            if cand["id"] and cand["id"] not in seen_set:
+                seen_set.add(cand["id"])
+                candidates.append(cand)
+
+    print(f"Found {len(candidates)} new eBay candidates.")
+    checked = 0
+    hits = 0
+    for cand in candidates:
+        if checked >= MAX_COMPS_PER_RUN or state["comps_today"] >= DAILY_COMP_CAP:
+            break
+        state["seen_ids"].append(cand["id"])
+        state["comps_today"] += 1
+        checked += 1
+
+        comp_val, comp_cnt = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
+        if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
+            continue
+        disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
+        if disc_pct < MIN_DISCOUNT_PCT:
+            continue
+
+        est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
+        hits += 1
+        print(f"HIT ({disc_pct:.1f}% off): {cand['title']} | All-In ${cand['all_in']:.2f} vs Comp ${comp_val:.2f}")
+        if webhook_url:
+            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
+
+    save_state(state)
+    print(f"Run complete: {checked} comped ({state['comps_today']}/{DAILY_COMP_CAP} today), {hits} deals alerted.")
+
+
+if __name__ == "__main__":
+    main()
