@@ -1,0 +1,41 @@
+name: Autonomous Heist Hunter
+
+on:
+  schedule:
+    # Runs every 30 minutes between 7:00 AM and 11:30 PM EST (12:00 - 04:59 UTC)
+    - cron: "*/30 0-4,12-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hunt:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run Heist Hunter
+        env:
+          EBAY_APP_ID: ${{ secrets.EBAY_APP_ID }}
+          EBAY_CERT_ID: ${{ secrets.EBAY_CERT_ID }}
+          COMPSNIPER_API_KEY: ${{ secrets.COMPSNIPER_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python heist_hunter.py
+
+      - name: Save seen_listings state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add seen_listings.json
+          git diff --cached --quiet || git commit -m "chore: update seen_listings state"
+          git push
