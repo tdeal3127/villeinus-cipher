@@ -142,7 +142,7 @@ def clean_title_for_comp(title: str, cond: str = "Raw") -> str:
     if cond == "Raw":
         cleaned = GRADE_NOISE_RE.sub(" ", cleaned)
     tokens = [t.lstrip("#") for t in cleaned.split() if len(t) > 1 or t.isdigit()]
-    return " ".join(tokens[:8])
+    return " ".join(tokens[:10])
 
 
 def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float) -> list[dict]:
@@ -278,12 +278,24 @@ def main() -> None:
 
     token = get_ebay_token(app_id, cert_id)
     seen_set = set(state["seen_ids"])
-    candidates: list[dict] = []
+    buckets: list[list[dict]] = []
     for q in SEARCH_QUERIES:
+        q_cands = []
         for cand in fetch_ebay_candidates(token, q, ask_min, ask_max):
             if cand["id"] and cand["id"] not in seen_set:
                 seen_set.add(cand["id"])
-                candidates.append(cand)
+                q_cands.append(cand)
+        buckets.append(q_cands)
+
+    # Rotate starting category each run and round-robin across all 8 queries so no single bucket starves the others
+    start_q = (state["comps_today"] // max(MAX_COMPS_PER_RUN, 1)) % len(buckets)
+    rotated = buckets[start_q:] + buckets[:start_q]
+    candidates: list[dict] = []
+    max_len = max((len(b) for b in rotated), default=0)
+    for idx_b in range(max_len):
+        for b in rotated:
+            if idx_b < len(b):
+                candidates.append(b[idx_b])
 
     print(f"Found {len(candidates)} new eBay candidates.")
     checked = 0
