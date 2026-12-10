@@ -1107,7 +1107,16 @@ def get_ebay_token(app_id: str, cert_id: str) -> str:
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def fetch_ebay_active_listings(query: str, app_id: str, cert_id: str, sort: str, buy_type: str) -> dict:
+def fetch_ebay_active_listings(
+    query: str,
+    app_id: str,
+    cert_id: str,
+    sort: str,
+    buy_type: str,
+    min_price: float | None = None,
+    max_price: float | None = None,
+    limit: int = 100,
+) -> dict:
     """Active eBay listings via the Browse API (asking prices, not sold)."""
     if not query.strip():
         return {"ok": False, "error": "Enter a search.", "records": []}
@@ -1115,16 +1124,22 @@ def fetch_ebay_active_listings(query: str, app_id: str, cert_id: str, sort: str,
         return {"ok": False, "error": "Missing EBAY_APP_ID / EBAY_CERT_ID in secrets.", "records": []}
     try:
         token = get_ebay_token(app_id, cert_id)
-        params = {"q": query.strip(), "limit": 100, "category_ids": "261328"}
+        params = {"q": query.strip(), "limit": min(200, max(1, int(limit))), "category_ids": "261328"}
         if sort.startswith("Price"):
             params["sort"] = "price"
         elif sort == "Newly Listed":
             params["sort"] = "newlyListed"
+        elif sort == "Ending Soonest":
+            params["sort"] = "endingSoonest"
         filters = []
         if buy_type == "Buy It Now only":
             filters.append("buyingOptions:{FIXED_PRICE}")
         elif buy_type == "Auction only":
             filters.append("buyingOptions:{AUCTION}")
+        if min_price is not None or max_price is not None:
+            lo_ = f"{max(0.0, float(min_price)):.2f}" if min_price is not None else "0"
+            hi_ = f"{float(max_price):.2f}" if max_price is not None else ""
+            filters.append(f"price:[{lo_}..{hi_}],priceCurrency:USD")
         if filters:
             params["filter"] = ",".join(filters)
         r = requests.get(
@@ -1525,6 +1540,21 @@ def gather_merged_comps(
 
     merged.sort(key=lambda r: r.get("Sale Date", ""), reverse=True)
     return merged, errors
+
+
+def clean_title_for_comp(title: str) -> str:
+    """Strip hype/emoji/grading-guess noise from an eBay title so CompSniper gets a clean card query."""
+    cleaned = re.sub(r"[^\w\s#/\-]", " ", title or "")
+    noise_re = re.compile(
+        r"\b(?:psa\s*\d+(?:\.\d+)?\??|bgs\s*\d+(?:\.\d+)?|sgc\s*\d+(?:\.\d+)?|cgc\s*\d+(?:\.\d+)?|"
+        r"gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|ssp|sp|case\s*hit|look|l@@k|read|"
+        r"free\s*ship(?:ping)?|ship|fast|ebay|card|cards|football|basketball|baseball|rc|rookie|"
+        r"panini|topps|upper\s*deck|nfl|nba|mlb)\b",
+        re.IGNORECASE,
+    )
+    cleaned = noise_re.sub(" ", cleaned)
+    tokens = [t.lstrip("#") for t in cleaned.split() if len(t) > 1 or t.isdigit()]
+    return " ".join(tokens[:8])
 
 
 def title_passes_filters(title: str, query: str, exclude_inserts: bool, auto_filter: str) -> bool:
@@ -3025,305 +3055,507 @@ elif data_mode == "Deal Finder":
         brand_heading(ICON_PATH_C, "Heist Protocol — Deal Finder & Buy Ceilings", size_rem=1.22, icon_px=30),
         unsafe_allow_html=True,
     )
-    st.caption(
-        "Add up to 8 watchlist cards below with their own Active toggle and filters, then click Search to pull live eBay listings (0 CompSniper tokens). "
-        "Configure Heist Controls below and click Perform Heist to pull 30-day comps and filter to deals."
+    heist_mode = st.radio(
+        "Heist Mode",
+        ["🌐 Market-Wide Hunter (Price Range)", "🎯 Watchlist Mode (Specific Cards)"],
+        horizontal=True,
+        key="heist_mode_select",
     )
 
-    wl_rows = st.session_state.heist_watchlist_rows
-    for idx_, row in enumerate(wl_rows):
-        rid = row["id"]
-        wc0, wc1, wc2, wc3, wc4, wc5 = st.columns([0.45, 2.5, 1.3, 1.1, 1.25, 0.45])
-        with wc0:
-            st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-            row["enabled"] = st.checkbox("On", value=row["enabled"], key=f"wl_en_{rid}", label_visibility="collapsed", help="Toggle this card ON/OFF for Search & Heist")
-        with wc1:
-            row["query"] = st.text_input(
-                f"Card #{idx_ + 1}" if idx_ == 0 else f"Card #{idx_ + 1}",
-                value=row["query"],
-                placeholder="e.g. 2023 Prizm Bijan Robinson Silver 305",
-                key=f"wl_q_{rid}",
+    if heist_mode.startswith("🌐"):
+        st.caption(
+            "Scan broad eBay categories for cards that comp in your target dollar range (e.g. $50–$90) "
+            "and can be bought all-in for 15–20%+ below comp value. Step 1 (Scan eBay) uses 0 CompSniper tokens; "
+            "Step 2 (Hunt Deals) uses 1 CompSniper token per candidate card checked."
+        )
+        mh_presets = {
+            "NFL 2017+ High-Upside (Prizm/Optic/Select/Auto)": "NFL Prizm Optic Select",
+            "NFL Prizm Silver": "NFL Prizm Silver",
+            "NFL Optic Rated Rookie": "NFL Optic Rated Rookie",
+            "NFL Auto / RPA": "NFL Rookie Auto",
+            "NFL PSA 10 Slabs": "NFL PSA 10",
+            "NBA Prizm": "NBA Prizm Silver",
+            "Custom": "",
+        }
+        m1, m2, m3 = st.columns([1.6, 1.8, 1.2])
+        with m1:
+            mh_preset = st.selectbox("Market Preset", list(mh_presets.keys()), key="mh_preset")
+        with m2:
+            default_mh_q = mh_presets.get(mh_preset, "NFL Prizm Optic Select")
+            mh_query = st.text_input(
+                "Market Search Keywords",
+                value=default_mh_q or "NFL Prizm Optic Select",
+                key=f"mh_query_{mh_preset}",
+                help="Broad category or set keywords (no specific player needed).",
             )
-        with wc2:
-            auto_opts = ["Non-Auto Only", "Autographs Only", "All"]
-            row["auto"] = st.selectbox("Autograph", auto_opts, index=auto_opts.index(row["auto"]), key=f"wl_auto_{rid}")
-        with wc3:
-            grade_opts = ["All", "Raw only", "Slabs only"]
-            row["grades"] = st.selectbox("Grades", grade_opts, index=grade_opts.index(row["grades"]), key=f"wl_gr_{rid}")
-        with wc4:
-            type_opts = ["All", "Buy It Now only", "Auction only"]
-            row["buy_type"] = st.selectbox("Listing Type", type_opts, index=type_opts.index(row["buy_type"]), key=f"wl_type_{rid}")
-        with wc5:
-            st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
-            st.button(
-                "✕",
-                key=f"wl_rm_{rid}",
-                on_click=_remove_watchlist_row,
-                args=(rid,),
-                disabled=len(wl_rows) <= 1,
-                help="Remove this card slot",
+        with m3:
+            mh_type = st.selectbox("Listing Type", ["Buy It Now only", "Auction only", "All"], key="mh_type")
+
+        r1, r2, r3, r4, r5 = st.columns([0.9, 0.9, 1.2, 0.85, 0.9])
+        with r1:
+            mh_min_comp = st.number_input("Min Comp ($)", min_value=10.0, max_value=2000.0, value=40.0, step=5.0, key="mh_min_comp")
+        with r2:
+            mh_max_comp = st.number_input("Max Comp ($)", min_value=15.0, max_value=5000.0, value=90.0, step=5.0, key="mh_max_comp")
+        with r3:
+            mh_min_disc = st.slider("Min Discount (%)", min_value=10, max_value=60, value=15, step=1, key="mh_min_disc")
+        with r4:
+            mh_tax_pct = st.number_input("Sales Tax (%)", min_value=0.0, max_value=15.0, value=6.0, step=0.5, format="%.1f", key="mh_tax_pct", help="Added to (Price + Shipping) for true All-In cost.")
+        with r5:
+            mh_max_check = st.number_input("Max Comps", min_value=3, max_value=50, value=15, step=1, key="mh_max_check", help="1 CompSniper token per card checked.")
+
+        f1, f2 = st.columns(2)
+        with f1:
+            mh_2017_plus = st.checkbox("2017–Present Only (skip older cards)", value=True, key="mh_2017_plus")
+        with f2:
+            mh_high_upside = st.checkbox("High-Upside Filter (Parallel / Rookie / Auto / #d / Slab)", value=True, key="mh_high_upside", help="Saves tokens by skipping plain base veteran cards before comping.")
+
+        tax_mult = 1.0 + (mh_tax_pct / 100.0)
+        ask_min = round((mh_min_comp * 0.35) / tax_mult, 2)
+        ask_max = round((mh_max_comp * (1.0 - mh_min_disc / 100.0)) / tax_mult, 2)
+        st.caption(
+            f"🔎 eBay pre-tax scan window: **${ask_min:.2f} – ${ask_max:.2f}** "
+            f"(targeting **${mh_min_comp:.0f}–${mh_max_comp:.0f}** comps at **≥{mh_min_disc}%** off **All-In incl. {mh_tax_pct:.1f}% tax + ship**)"
+        )
+
+        if st.button("🔍 Scan eBay Market (0 Tokens)", type="primary", key="mh_scan_btn"):
+            sort_mode = "Ending Soonest" if mh_type == "Auction only" else "Newly Listed"
+            el_mh = fetch_ebay_active_listings(
+                mh_query,
+                get_secret_key("EBAY_APP_ID"),
+                get_secret_key("EBAY_CERT_ID"),
+                sort_mode,
+                mh_type,
+                min_price=ask_min,
+                max_price=ask_max,
+                limit=100,
             )
-
-    ac1, ac2, ac3 = st.columns([1.2, 2.0, 2.0])
-    with ac1:
-        st.button(
-            f"➕ Add Card ({len(wl_rows)}/8)",
-            on_click=_add_watchlist_row,
-            disabled=len(wl_rows) >= 8,
-            use_container_width=True,
-        )
-    with ac2:
-        df_excl = st.checkbox("Block Inserts, Variations & Other Sets", value=True, key="df_excl")
-    with ac3:
-        df_auctions = st.checkbox(
-            "Include Graded Auctions (Goldin, Fanatics, MySlabs)",
-            value=True,
-            key="df_auctions",
-            help="ON by default in Deal Finder so it searches everything (eBay + Graded Auction Houses).",
-        )
-
-    if st.button("Search", type="primary"):
-        active_rows = [r for r in st.session_state.heist_watchlist_rows if r["enabled"] and r["query"].strip()][:8]
-        all_listings: dict[str, list[dict]] = {}
-        configs_map: dict[str, dict] = {}
-        scan_errors: list[str] = []
-        if not active_rows:
-            st.warning("Turn ON at least one card with a search term above.")
-        else:
-            prog = st.progress(0.0, text="Searching eBay...")
-            for i_, r_ in enumerate(active_rows):
-                q_ = r_["query"].strip()
-                prog.progress(i_ / max(len(active_rows), 1), text=f"Searching eBay: {q_}")
-                configs_map[q_] = {"auto": r_["auto"], "grades": r_["grades"], "buy_type": r_["buy_type"]}
-                el = fetch_ebay_active_listings(
-                    q_, get_secret_key("EBAY_APP_ID"), get_secret_key("EBAY_CERT_ID"), "Price + Shipping: Lowest First", r_["buy_type"]
-                )
-                if el["ok"]:
-                    filtered_ = [
-                        l for l in el["records"] if title_passes_filters(l["Title"], q_, df_excl, r_["auto"])
-                    ]
-                    all_listings[q_] = filtered_
-                else:
-                    all_listings[q_] = []
-                    scan_errors.append(f"{q_}: {el['error']}")
-            prog.empty()
-            st.session_state["deal_finder_listings"] = all_listings
-            st.session_state["deal_finder_configs"] = configs_map
-            st.session_state["deal_finder_sales"] = {}
-            st.session_state["deal_finder_errors"] = scan_errors
-            st.session_state["heist_active"] = False
-
-    if "deal_finder_listings" in st.session_state:
-        for e_ in st.session_state.get("deal_finder_errors", []):
-            st.error(e_)
-
-        listings_map = st.session_state.get("deal_finder_listings", {})
-        configs_map = st.session_state.get("deal_finder_configs", {})
-        sales_map = st.session_state.get("deal_finder_sales", {})
-        heist_active = bool(st.session_state.get("heist_active", False))
-
-        def _passes_row_grade(q_: str, cond_: str) -> bool:
-            gf = configs_map.get(q_, {}).get("grades", "All")
-            if gf == "Raw only":
-                return cond_ == "Raw"
-            if gf == "Slabs only":
-                return cond_ != "Raw"
-            return True
-
-        st.markdown(
-            brand_heading(ICON_PATH_B, "Heist Results" if heist_active else "eBay Search Results", size_rem=1.22, icon_px=30),
-            unsafe_allow_html=True,
-        )
-
-        if not heist_active:
-            raw_rows: list[dict] = []
-            for q_, l_list in listings_map.items():
-                for l in l_list:
-                    cond = classify_sale_condition({"title": l["Title"]})
-                    if not _passes_row_grade(q_, cond):
+            if not el_mh["ok"]:
+                st.error(el_mh["error"])
+            else:
+                seen_links = st.session_state.get("mh_seen_links", set())
+                upside_re = re.compile(r"\b(prizm|optic|select|mosaic|chrome|bowman|silver|holo|auto|autograph|rpa|psa|bgs|sgc|rookie|rc)\b|/\d+", re.IGNORECASE)
+                cands = []
+                for l in el_mh["records"]:
+                    if l["Link"] in seen_links or JUNK_TITLE_PATTERNS.search(l["Title"]):
                         continue
-                    total = l["Price ($)"] + (l["Ship ($)"] or 0.0)
-                    raw_rows.append(
+                    if mh_2017_plus:
+                        yrs = [int(y) for y in re.findall(r"\b(19\d\d|20\d\d)\b", l["Title"])]
+                        if yrs and max(yrs) < 2017:
+                            continue
+                    if mh_high_upside and not upside_re.search(l["Title"]):
+                        continue
+                    pre_tax = l["Price ($)"] + (l["Ship ($)"] or 0.0)
+                    all_in_tax = round(pre_tax * tax_mult, 2)
+                    if pre_tax < ask_min or all_in_tax > mh_max_comp * (1.0 - mh_min_disc / 100.0):
+                        continue
+                    cond = classify_sale_condition({"title": l["Title"]})
+                    comp_q = clean_title_for_comp(l["Title"])
+                    if len(comp_q.split()) < 3:
+                        continue
+                    cands.append(
                         {
                             "Photo": l["Photo"],
                             "Grade": cond,
-                            "All-In ($)": round(total, 2),
+                            "All-In ($)": all_in_tax,
                             "Price ($)": l["Price ($)"],
                             "Ship ($)": l["Ship ($)"],
                             "Type": l["Type"],
-                            "Search": q_,
+                            "Comp Query": comp_q,
                             "Title": l["Title"],
                             "Link": l["Link"],
                         }
                     )
-            if raw_rows:
-                df_raw = pd.DataFrame(raw_rows).sort_values("All-In ($)", ascending=True, na_position="last")
-                st.caption(f"{len(df_raw)} active eBay listings found. Set Heist Controls below and click Perform Heist to filter to deals.")
-                st.dataframe(df_raw, width="stretch", hide_index=True, column_config=DEAL_TABLE_CONFIG)
-            else:
-                st.info("No active eBay listings found for the enabled cards/filters.")
-        else:
-            scored_rows: list[dict] = []
-            for q_, l_list in listings_map.items():
-                for row_s in score_deal_rows(l_list, sales_map.get(q_, {}), q_):
-                    if _passes_row_grade(q_, row_s["Grade"]):
-                        scored_rows.append(row_s)
-            if scored_rows:
-                dfinder = pd.DataFrame(scored_rows)
-                total_before_heist = len(dfinder)
-                deal_count = int(dfinder["Verdict"].str.startswith(("✅", "🎯")).sum()) if total_before_heist else 0
-                hide_over = st.checkbox("Hide over-ceiling listings", value=True, key="df_hide_over")
-                if hide_over:
-                    dfinder = dfinder[dfinder["Verdict"].str.startswith(("✅", "🎯"))]
-                dfinder = dfinder.sort_values("Room ($)", ascending=False, na_position="last")
-                st.caption(f"{deal_count} of {total_before_heist} listings fit your Heist Criteria ({len(dfinder)} shown)")
-                if dfinder.empty:
-                    st.info("No listings fit your current Heist Criteria. Uncheck 'Hide over-ceiling listings' to see how close each card is, or adjust Heist Controls below.")
-                else:
-                    st.dataframe(dfinder, width="stretch", hide_index=True, column_config=DEAL_TABLE_CONFIG)
-            else:
-                st.info("No active eBay listings found for the enabled cards/filters.")
+                st.session_state["mh_candidates"] = cands
+                st.session_state["mh_results"] = None
 
-        st.markdown(
-            brand_heading(ICON_PATH_C, "Heist Controls", size_rem=1.18, icon_px=28),
-            unsafe_allow_html=True,
+        cands_ = st.session_state.get("mh_candidates")
+        if cands_ is not None:
+            st.caption(f"Found **{len(cands_)}** clean eBay candidates (All-In incl. {mh_tax_pct:.1f}% tax).")
+            if cands_:
+                if st.button(f"🏴‍☠️ Hunt Deals (Comp Top {min(len(cands_), int(mh_max_check))} Cards)", type="primary", key="mh_hunt_btn"):
+                    cs_key = get_secret_key("COMPSNIPER_API_KEY")
+                    tca_key = get_secret_key("THECARDAPI_KEY")
+                    fee_rate = get_active_platform_fee()[1]
+                    to_scan = cands_[: int(mh_max_check)]
+                    seen_links = st.session_state.get("mh_seen_links", set())
+                    prog_m = st.progress(0.0, text="Pulling comps...")
+                    found_deals: list[dict] = []
+                    for idx_m, cand in enumerate(to_scan):
+                        seen_links.add(cand["Link"])
+                        prog_m.progress(idx_m / max(len(to_scan), 1), text=f"Comping ({idx_m + 1}/{len(to_scan)}): {cand['Comp Query']}")
+                        recs, _errs = gather_merged_comps(cand["Comp Query"], cs_key, tca_key, True, "All", True, False)
+                        cond_prices = [float(r["Sold Price ($)"]) for r in recs if r.get("Include", True) and r.get("Condition") == cand["Grade"]]
+                        if not cond_prices:
+                            continue
+                        stats_ = compute_comp_stats(cond_prices)
+                        comp_val = stats_["median"]
+                        if comp_val < mh_min_comp or comp_val > mh_max_comp:
+                            continue
+                        disc_pct = ((comp_val - cand["All-In ($)"]) / comp_val) * 100.0
+                        net_after_fee = (comp_val * (1.0 - fee_rate)) - OUTBOUND_SHIPPING
+                        est_profit = net_after_fee - cand["All-In ($)"]
+                        verdict = "✅ STEAL" if disc_pct >= mh_min_disc else "❌ Too close"
+                        found_deals.append(
+                            {
+                                "Photo": cand["Photo"],
+                                "Verdict": verdict,
+                                "Grade": cand["Grade"],
+                                "All-In ($)": cand["All-In ($)"],
+                                "30d Comp ($)": round(comp_val, 2),
+                                "Discount (%)": round(disc_pct, 1),
+                                "Est. Net ($)": round(est_profit, 2),
+                                "Comps (#)": stats_["count"],
+                                "Comp Query": cand["Comp Query"],
+                                "Title": cand["Title"],
+                                "Link": cand["Link"],
+                            }
+                        )
+                    prog_m.empty()
+                    st.session_state["mh_seen_links"] = seen_links
+                    st.session_state["mh_results"] = found_deals
+
+                mh_res = st.session_state.get("mh_results")
+                if mh_res is not None:
+                    mh_only = st.checkbox("Deals only (hide listings under min discount)", value=True, key="mh_deals_only")
+                    if not mh_res:
+                        st.info("No checked cards fell inside your $50–$90 comp range. Try scanning more cards or widening the category/price range.")
+                    else:
+                        df_mh = pd.DataFrame(mh_res)
+                        if mh_only:
+                            df_mh = df_mh[df_mh["Verdict"].str.startswith("✅")]
+                        df_mh = df_mh.sort_values("Discount (%)", ascending=False)
+                        st.caption(f"{len(df_mh)} deals shown (from {len(mh_res)} matched in ${mh_min_comp:.0f}–${mh_max_comp:.0f} comp range)")
+                        if df_mh.empty:
+                            st.info("No cards met your minimum discount %. Uncheck 'Deals only' to see all comped matches.")
+                        else:
+                            st.dataframe(
+                                df_mh,
+                                width="stretch",
+                                hide_index=True,
+                                column_config={
+                                    "Photo": st.column_config.ImageColumn("Photo", width="small"),
+                                    "All-In ($)": st.column_config.NumberColumn("All-In", format="$%.2f"),
+                                    "30d Comp ($)": st.column_config.NumberColumn("30d Comp", format="$%.2f"),
+                                    "Discount (%)": st.column_config.NumberColumn("Discount", format="%.1f%%"),
+                                    "Est. Net ($)": st.column_config.NumberColumn("Est. Net Profit", format="$%.2f"),
+                                    "Link": st.column_config.LinkColumn("eBay", display_text="View ↗"),
+                                    "Title": st.column_config.TextColumn("Title", width="large"),
+                                },
+                            )
+                else:
+                    st.dataframe(
+                        pd.DataFrame(cands_[:25]),
+                        width="stretch",
+                        hide_index=True,
+                        column_config={
+                            "Photo": st.column_config.ImageColumn("Photo", width="small"),
+                            "All-In ($)": st.column_config.NumberColumn("All-In", format="$%.2f"),
+                            "Price ($)": st.column_config.NumberColumn("Price", format="$%.2f"),
+                            "Ship ($)": st.column_config.NumberColumn("Ship", format="$%.2f"),
+                            "Link": st.column_config.LinkColumn("eBay", display_text="View ↗"),
+                            "Title": st.column_config.TextColumn("Title", width="large"),
+                        },
+                    )
+    else:
+        st.caption(
+            "Add up to 8 watchlist cards below with their own Active toggle and filters, then click Search to pull live eBay listings (0 CompSniper tokens). "
+            "Configure Heist Controls below and click Perform Heist to pull 30-day comps and filter to deals."
         )
-        with st.container(border=True):
-            mc1, mc2, mc3, mc4 = st.columns([2.0, 0.7, 0.7, 1.8])
-            with mc1:
-                st.slider(
-                    "Margin Control — Target ROI %",
-                    min_value=1,
-                    max_value=100,
-                    step=1,
-                    key="target_roi_pct",
-                    help="Default: 10%. Drag or use -1% / +1% for exact 1% steps.",
+
+        wl_rows = st.session_state.heist_watchlist_rows
+        for idx_, row in enumerate(wl_rows):
+            rid = row["id"]
+            wc0, wc1, wc2, wc3, wc4, wc5 = st.columns([0.45, 2.5, 1.3, 1.1, 1.25, 0.45])
+            with wc0:
+                st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                row["enabled"] = st.checkbox("On", value=row["enabled"], key=f"wl_en_{rid}", label_visibility="collapsed", help="Toggle this card ON/OFF for Search & Heist")
+            with wc1:
+                row["query"] = st.text_input(
+                    f"Card #{idx_ + 1}" if idx_ == 0 else f"Card #{idx_ + 1}",
+                    value=row["query"],
+                    placeholder="e.g. 2023 Prizm Bijan Robinson Silver 305",
+                    key=f"wl_q_{rid}",
                 )
-            with mc2:
-                st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
-                st.button("➖ 1%", on_click=_step_roi, args=(-1,), use_container_width=True)
-            with mc3:
-                st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
-                st.button("➕ 1%", on_click=_step_roi, args=(1,), use_container_width=True)
-            with mc4:
-                st.radio(
-                    "Primary Valuation Anchor",
-                    options=["30-Day Median (Spec Default)", "30-Day Average (Mean)"],
-                    key="anchor_mode",
+            with wc2:
+                auto_opts = ["Non-Auto Only", "Autographs Only", "All"]
+                row["auto"] = st.selectbox("Autograph", auto_opts, index=auto_opts.index(row["auto"]), key=f"wl_auto_{rid}")
+            with wc3:
+                grade_opts = ["All", "Raw only", "Slabs only"]
+                row["grades"] = st.selectbox("Grades", grade_opts, index=grade_opts.index(row["grades"]), key=f"wl_gr_{rid}")
+            with wc4:
+                type_opts = ["All", "Buy It Now only", "Auction only"]
+                row["buy_type"] = st.selectbox("Listing Type", type_opts, index=type_opts.index(row["buy_type"]), key=f"wl_type_{rid}")
+            with wc5:
+                st.markdown("<div style='height: 28px;'></div>", unsafe_allow_html=True)
+                st.button(
+                    "✕",
+                    key=f"wl_rm_{rid}",
+                    on_click=_remove_watchlist_row,
+                    args=(rid,),
+                    disabled=len(wl_rows) <= 1,
+                    help="Remove this card slot",
                 )
-            target_roi_pct = int(st.session_state.target_roi_pct)
-            target_roi_decimal = target_roi_pct / 100.0
-            anchor_key = "mean" if "Average" in st.session_state.anchor_mode else "median"
-            anchor_label = "Average" if anchor_key == "mean" else "Median"
-            fp1, fp2 = st.columns([3.5, 1.2])
-            with fp1:
-                st.radio(
-                    "Selling Platform (Auto-Sets Fee %)",
-                    options=list(PLATFORM_FEE_RATES.keys()),
-                    horizontal=True,
-                    key="sell_platform",
-                )
-            with fp2:
-                if st.session_state.sell_platform == "Custom":
-                    st.number_input(
-                        "Custom Fee %",
-                        min_value=0.0,
-                        max_value=50.0,
-                        step=0.25,
-                        format="%.2f",
-                        key="custom_fee_pct",
+
+        ac1, ac2, ac3 = st.columns([1.2, 2.0, 2.0])
+        with ac1:
+            st.button(
+                f"➕ Add Card ({len(wl_rows)}/8)",
+                on_click=_add_watchlist_row,
+                disabled=len(wl_rows) >= 8,
+                use_container_width=True,
+            )
+        with ac2:
+            df_excl = st.checkbox("Block Inserts, Variations & Other Sets", value=True, key="df_excl")
+        with ac3:
+            df_auctions = st.checkbox(
+                "Include Graded Auctions (Goldin, Fanatics, MySlabs)",
+                value=True,
+                key="df_auctions",
+                help="ON by default in Deal Finder so it searches everything (eBay + Graded Auction Houses).",
+            )
+
+        if st.button("Search", type="primary"):
+            active_rows = [r for r in st.session_state.heist_watchlist_rows if r["enabled"] and r["query"].strip()][:8]
+            all_listings: dict[str, list[dict]] = {}
+            configs_map: dict[str, dict] = {}
+            scan_errors: list[str] = []
+            if not active_rows:
+                st.warning("Turn ON at least one card with a search term above.")
+            else:
+                prog = st.progress(0.0, text="Searching eBay...")
+                for i_, r_ in enumerate(active_rows):
+                    q_ = r_["query"].strip()
+                    prog.progress(i_ / max(len(active_rows), 1), text=f"Searching eBay: {q_}")
+                    configs_map[q_] = {"auto": r_["auto"], "grades": r_["grades"], "buy_type": r_["buy_type"]}
+                    el = fetch_ebay_active_listings(
+                        q_, get_secret_key("EBAY_APP_ID"), get_secret_key("EBAY_CERT_ID"), "Price + Shipping: Lowest First", r_["buy_type"]
                     )
-            active_platform_name, active_fee_rate = get_active_platform_fee()
-            pt0, pt1, pt2, pt3 = st.columns([0.9, 2.3, 1.0, 1.0])
-            with pt0:
-                st.radio(
-                    "Grader",
-                    options=["PSA", "BGS"],
-                    horizontal=True,
-                    key="grading_company",
-                    on_change=_on_grading_company_change,
-                )
-            active_tiers = DEFAULT_GRADING_TIERS.get(st.session_state.grading_company, DEFAULT_GRADING_TIERS["PSA"])
-            with pt1:
-                st.selectbox(
-                    f"{st.session_state.grading_company} Grading Tier (Path B)",
-                    options=list(active_tiers.keys()),
-                    key="psa_tier",
-                    on_change=_on_psa_tier_change,
-                )
-            with pt2:
-                st.number_input(
-                    "Ins. & Ship ($)",
-                    min_value=0.0,
-                    max_value=250.0,
-                    step=0.50,
-                    format="%.2f",
-                    key="psa_ship_ins",
-                    help="Amortized inbound/return shipping, insurance & prep per card. Auto-updates with tier, or adjust manually.",
-                )
-            with pt3:
-                if st.session_state.psa_tier == "Custom":
-                    st.number_input(
-                        f"Custom {st.session_state.grading_company} ($)",
-                        min_value=0.0,
-                        max_value=2000.0,
-                        step=1.00,
-                        format="%.2f",
-                        key="psa_custom_base",
-                    )
-            gd = get_active_grading_details()
-            psa_tier_short, psa_base_fee, psa_ship_ins, psa_total_cost = gd["short"], gd["base"], gd["ship_ins"], gd["total"]
-            status_badge = f" • Status: <strong style='color:#4ade80;'>{gd['status']}</strong>" if gd["status"] == "Open" else f" • Status: <strong style='color:#fbbf24;'>{gd['status']}</strong>"
+                    if el["ok"]:
+                        filtered_ = [
+                            l for l in el["records"] if title_passes_filters(l["Title"], q_, df_excl, r_["auto"])
+                        ]
+                        all_listings[q_] = filtered_
+                    else:
+                        all_listings[q_] = []
+                        scan_errors.append(f"{q_}: {el['error']}")
+                prog.empty()
+                st.session_state["deal_finder_listings"] = all_listings
+                st.session_state["deal_finder_configs"] = configs_map
+                st.session_state["deal_finder_sales"] = {}
+                st.session_state["deal_finder_errors"] = scan_errors
+                st.session_state["heist_active"] = False
+
+        if "deal_finder_listings" in st.session_state:
+            for e_ in st.session_state.get("deal_finder_errors", []):
+                st.error(e_)
+
+            listings_map = st.session_state.get("deal_finder_listings", {})
+            configs_map = st.session_state.get("deal_finder_configs", {})
+            sales_map = st.session_state.get("deal_finder_sales", {})
+            heist_active = bool(st.session_state.get("heist_active", False))
+
+            def _passes_row_grade(q_: str, cond_: str) -> bool:
+                gf = configs_map.get(q_, {}).get("grades", "All")
+                if gf == "Raw only":
+                    return cond_ == "Raw"
+                if gf == "Slabs only":
+                    return cond_ != "Raw"
+                return True
+
             st.markdown(
-                f"""
-                <div style="font-size:0.86rem; color:#e2e8f0; background:rgba(147,51,234,0.10); border:1px solid rgba(168,85,247,0.35); border-radius:8px; padding:7px 12px; margin-top:4px;">
-                    <span style="color:#c084fc; font-weight:700; letter-spacing:0.04em;">FIXED HEIST OVERHEAD:</span>
-                    {active_platform_name} Fee: <strong style="color:#f8fafc;">{active_fee_rate * 100:.2f}%</strong> &nbsp;•&nbsp;
-                    Outbound Shipping &amp; Supplies: <strong style="color:#f8fafc;">${OUTBOUND_SHIPPING:.2f}</strong> &nbsp;•&nbsp;
-                    {gd['company']} All-In Grading ({psa_tier_short}): <strong style="color:#f8fafc;">${psa_total_cost:.2f}</strong>
-                    <span style="color:#cbd5e1;">(${psa_base_fee:.2f} tier + ${psa_ship_ins:.2f} ins/ship • Est. {gd['turnaround']})</span>{status_badge}
-                </div>
-                """,
+                brand_heading(ICON_PATH_B, "Heist Results" if heist_active else "eBay Search Results", size_rem=1.22, icon_px=30),
                 unsafe_allow_html=True,
             )
-            st.caption(
-                "Verify current pricing & open tiers before submitting: "
-                "[PSA Pricing](https://www.psacard.com/pricing) • [Beckett Grading](https://www.beckett.com/grading)"
-            )
-            if st.button("Perform Heist", type="primary"):
-                cs_key = get_secret_key("COMPSNIPER_API_KEY")
-                tca_key = get_secret_key("THECARDAPI_KEY")
-                new_sales = dict(sales_map)
-                heist_errors = list(st.session_state.get("deal_finder_errors", []))
-                to_fetch = [q_ for q_, l_list in listings_map.items() if l_list and q_ not in new_sales]
-                if to_fetch:
-                    prog_h = st.progress(0.0, text="Pulling 30-day comps...")
-                    for i_, q_ in enumerate(to_fetch):
-                        prog_h.progress(i_ / max(len(to_fetch), 1), text=f"Pulling comps: {q_}")
-                        q_auto = configs_map.get(q_, {}).get("auto", "Non-Auto Only")
-                        recs, errs = gather_merged_comps(q_, cs_key, tca_key, df_excl, q_auto, True, df_auctions)
-                        q_sales: dict[str, list[float]] = {}
-                        for r in recs:
-                            if r.get("Include", True):
-                                q_sales.setdefault(r["Condition"], []).append(float(r["Sold Price ($)"]))
-                        new_sales[q_] = q_sales
-                        heist_errors.extend(errs)
-                    prog_h.empty()
-                st.session_state["deal_finder_sales"] = new_sales
-                st.session_state["deal_finder_errors"] = heist_errors
-                st.session_state["heist_active"] = True
-                st.rerun()
 
-        if heist_active and sales_map:
-            t1_col1, t1_col2 = st.columns([2.2, 1])
-            with t1_col1:
-                t1_card = st.selectbox("Heist Snapshot Card", options=list(sales_map.keys()), key="df_t1_card")
-            with t1_col2:
-                t1_grade = st.selectbox(
-                    "Valuation Grade",
-                    options=["Raw", "PSA 10", "PSA 9", "BGS 9.5", "SGC 10"],
-                    index=0,
-                    key="df_t1_grade",
+            if not heist_active:
+                raw_rows: list[dict] = []
+                for q_, l_list in listings_map.items():
+                    for l in l_list:
+                        cond = classify_sale_condition({"title": l["Title"]})
+                        if not _passes_row_grade(q_, cond):
+                            continue
+                        total = l["Price ($)"] + (l["Ship ($)"] or 0.0)
+                        raw_rows.append(
+                            {
+                                "Photo": l["Photo"],
+                                "Grade": cond,
+                                "All-In ($)": round(total, 2),
+                                "Price ($)": l["Price ($)"],
+                                "Ship ($)": l["Ship ($)"],
+                                "Type": l["Type"],
+                                "Search": q_,
+                                "Title": l["Title"],
+                                "Link": l["Link"],
+                            }
+                        )
+                if raw_rows:
+                    df_raw = pd.DataFrame(raw_rows).sort_values("All-In ($)", ascending=True, na_position="last")
+                    st.caption(f"{len(df_raw)} active eBay listings found. Set Heist Controls below and click Perform Heist to filter to deals.")
+                    st.dataframe(df_raw, width="stretch", hide_index=True, column_config=DEAL_TABLE_CONFIG)
+                else:
+                    st.info("No active eBay listings found for the enabled cards/filters.")
+            else:
+                scored_rows: list[dict] = []
+                for q_, l_list in listings_map.items():
+                    for row_s in score_deal_rows(l_list, sales_map.get(q_, {}), q_):
+                        if _passes_row_grade(q_, row_s["Grade"]):
+                            scored_rows.append(row_s)
+                if scored_rows:
+                    dfinder = pd.DataFrame(scored_rows)
+                    total_before_heist = len(dfinder)
+                    deal_count = int(dfinder["Verdict"].str.startswith(("✅", "🎯")).sum()) if total_before_heist else 0
+                    hide_over = st.checkbox("Hide over-ceiling listings", value=True, key="df_hide_over")
+                    if hide_over:
+                        dfinder = dfinder[dfinder["Verdict"].str.startswith(("✅", "🎯"))]
+                    dfinder = dfinder.sort_values("Room ($)", ascending=False, na_position="last")
+                    st.caption(f"{deal_count} of {total_before_heist} listings fit your Heist Criteria ({len(dfinder)} shown)")
+                    if dfinder.empty:
+                        st.info("No listings fit your current Heist Criteria. Uncheck 'Hide over-ceiling listings' to see how close each card is, or adjust Heist Controls below.")
+                    else:
+                        st.dataframe(dfinder, width="stretch", hide_index=True, column_config=DEAL_TABLE_CONFIG)
+                else:
+                    st.info("No active eBay listings found for the enabled cards/filters.")
+
+            st.markdown(
+                brand_heading(ICON_PATH_C, "Heist Controls", size_rem=1.18, icon_px=28),
+                unsafe_allow_html=True,
+            )
+            with st.container(border=True):
+                mc1, mc2, mc3, mc4 = st.columns([2.0, 0.7, 0.7, 1.8])
+                with mc1:
+                    st.slider(
+                        "Margin Control — Target ROI %",
+                        min_value=1,
+                        max_value=100,
+                        step=1,
+                        key="target_roi_pct",
+                        help="Default: 10%. Drag or use -1% / +1% for exact 1% steps.",
+                    )
+                with mc2:
+                    st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+                    st.button("➖ 1%", on_click=_step_roi, args=(-1,), use_container_width=True)
+                with mc3:
+                    st.markdown("<div style='height: 24px;'></div>", unsafe_allow_html=True)
+                    st.button("➕ 1%", on_click=_step_roi, args=(1,), use_container_width=True)
+                with mc4:
+                    st.radio(
+                        "Primary Valuation Anchor",
+                        options=["30-Day Median (Spec Default)", "30-Day Average (Mean)"],
+                        key="anchor_mode",
+                    )
+                target_roi_pct = int(st.session_state.target_roi_pct)
+                target_roi_decimal = target_roi_pct / 100.0
+                anchor_key = "mean" if "Average" in st.session_state.anchor_mode else "median"
+                anchor_label = "Average" if anchor_key == "mean" else "Median"
+                fp1, fp2 = st.columns([3.5, 1.2])
+                with fp1:
+                    st.radio(
+                        "Selling Platform (Auto-Sets Fee %)",
+                        options=list(PLATFORM_FEE_RATES.keys()),
+                        horizontal=True,
+                        key="sell_platform",
+                    )
+                with fp2:
+                    if st.session_state.sell_platform == "Custom":
+                        st.number_input(
+                            "Custom Fee %",
+                            min_value=0.0,
+                            max_value=50.0,
+                            step=0.25,
+                            format="%.2f",
+                            key="custom_fee_pct",
+                        )
+                active_platform_name, active_fee_rate = get_active_platform_fee()
+                pt0, pt1, pt2, pt3 = st.columns([0.9, 2.3, 1.0, 1.0])
+                with pt0:
+                    st.radio(
+                        "Grader",
+                        options=["PSA", "BGS"],
+                        horizontal=True,
+                        key="grading_company",
+                        on_change=_on_grading_company_change,
+                    )
+                active_tiers = DEFAULT_GRADING_TIERS.get(st.session_state.grading_company, DEFAULT_GRADING_TIERS["PSA"])
+                with pt1:
+                    st.selectbox(
+                        f"{st.session_state.grading_company} Grading Tier (Path B)",
+                        options=list(active_tiers.keys()),
+                        key="psa_tier",
+                        on_change=_on_psa_tier_change,
+                    )
+                with pt2:
+                    st.number_input(
+                        "Ins. & Ship ($)",
+                        min_value=0.0,
+                        max_value=250.0,
+                        step=0.50,
+                        format="%.2f",
+                        key="psa_ship_ins",
+                        help="Amortized inbound/return shipping, insurance & prep per card. Auto-updates with tier, or adjust manually.",
+                    )
+                with pt3:
+                    if st.session_state.psa_tier == "Custom":
+                        st.number_input(
+                            f"Custom {st.session_state.grading_company} ($)",
+                            min_value=0.0,
+                            max_value=2000.0,
+                            step=1.00,
+                            format="%.2f",
+                            key="psa_custom_base",
+                        )
+                gd = get_active_grading_details()
+                psa_tier_short, psa_base_fee, psa_ship_ins, psa_total_cost = gd["short"], gd["base"], gd["ship_ins"], gd["total"]
+                status_badge = f" • Status: <strong style='color:#4ade80;'>{gd['status']}</strong>" if gd["status"] == "Open" else f" • Status: <strong style='color:#fbbf24;'>{gd['status']}</strong>"
+                st.markdown(
+                    f"""
+                    <div style="font-size:0.86rem; color:#e2e8f0; background:rgba(147,51,234,0.10); border:1px solid rgba(168,85,247,0.35); border-radius:8px; padding:7px 12px; margin-top:4px;">
+                        <span style="color:#c084fc; font-weight:700; letter-spacing:0.04em;">FIXED HEIST OVERHEAD:</span>
+                        {active_platform_name} Fee: <strong style="color:#f8fafc;">{active_fee_rate * 100:.2f}%</strong> &nbsp;•&nbsp;
+                        Outbound Shipping &amp; Supplies: <strong style="color:#f8fafc;">${OUTBOUND_SHIPPING:.2f}</strong> &nbsp;•&nbsp;
+                        {gd['company']} All-In Grading ({psa_tier_short}): <strong style="color:#f8fafc;">${psa_total_cost:.2f}</strong>
+                        <span style="color:#cbd5e1;">(${psa_base_fee:.2f} tier + ${psa_ship_ins:.2f} ins/ship • Est. {gd['turnaround']})</span>{status_badge}
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
                 )
-            render_tier1(sales_map[t1_card], t1_grade, t1_card)
-            render_marketplace_links(t1_card)
+                st.caption(
+                    "Verify current pricing & open tiers before submitting: "
+                    "[PSA Pricing](https://www.psacard.com/pricing) • [Beckett Grading](https://www.beckett.com/grading)"
+                )
+                if st.button("Perform Heist", type="primary"):
+                    cs_key = get_secret_key("COMPSNIPER_API_KEY")
+                    tca_key = get_secret_key("THECARDAPI_KEY")
+                    new_sales = dict(sales_map)
+                    heist_errors = list(st.session_state.get("deal_finder_errors", []))
+                    to_fetch = [q_ for q_, l_list in listings_map.items() if l_list and q_ not in new_sales]
+                    if to_fetch:
+                        prog_h = st.progress(0.0, text="Pulling 30-day comps...")
+                        for i_, q_ in enumerate(to_fetch):
+                            prog_h.progress(i_ / max(len(to_fetch), 1), text=f"Pulling comps: {q_}")
+                            q_auto = configs_map.get(q_, {}).get("auto", "Non-Auto Only")
+                            recs, errs = gather_merged_comps(q_, cs_key, tca_key, df_excl, q_auto, True, df_auctions)
+                            q_sales: dict[str, list[float]] = {}
+                            for r in recs:
+                                if r.get("Include", True):
+                                    q_sales.setdefault(r["Condition"], []).append(float(r["Sold Price ($)"]))
+                            new_sales[q_] = q_sales
+                            heist_errors.extend(errs)
+                        prog_h.empty()
+                    st.session_state["deal_finder_sales"] = new_sales
+                    st.session_state["deal_finder_errors"] = heist_errors
+                    st.session_state["heist_active"] = True
+                    st.rerun()
+
+            if heist_active and sales_map:
+                t1_col1, t1_col2 = st.columns([2.2, 1])
+                with t1_col1:
+                    t1_card = st.selectbox("Heist Snapshot Card", options=list(sales_map.keys()), key="df_t1_card")
+                with t1_col2:
+                    t1_grade = st.selectbox(
+                        "Valuation Grade",
+                        options=["Raw", "PSA 10", "PSA 9", "BGS 9.5", "SGC 10"],
+                        index=0,
+                        key="df_t1_grade",
+                    )
+                render_tier1(sales_map[t1_card], t1_grade, t1_card)
+                render_marketplace_links(t1_card)
