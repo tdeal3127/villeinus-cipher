@@ -29,6 +29,8 @@ OUTBOUND_SHIPPING = 4.50
 DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "35"))      # ~35 cards/day (~50-65 tokens/day, <=2k/mo)
 MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "4")) # 4 per 30-min run
 MIN_COMP_COUNT = 2
+COMP_CACHE_DAYS = int(os.environ.get("COMP_CACHE_DAYS", "14"))    # Re-comp a card+grade after 14 days
+MAX_CACHE_ENTRIES = int(os.environ.get("MAX_CACHE_ENTRIES", "2000"))
 
 SEARCH_QUERIES = [
     "NFL PSA 10",
@@ -94,14 +96,33 @@ def load_state() -> dict:
                 data["date"] = today
                 data["comps_today"] = 0
             data.setdefault("seen_ids", [])
+            data.setdefault("comp_cache", {})
+            data.setdefault("alerted", {})
             return data
         except Exception:
             pass
-    return {"date": today, "comps_today": 0, "seen_ids": []}
+    return {"date": today, "comps_today": 0, "seen_ids": [], "comp_cache": {}, "alerted": {}}
 
 
 def save_state(state: dict) -> None:
-    state["seen_ids"] = state["seen_ids"][-2000:]
+    now_dt = datetime.now(timezone.utc)
+    # Prune comp_cache entries older than COMP_CACHE_DAYS and cap at MAX_CACHE_ENTRIES
+    fresh_cache: dict[str, dict] = {}
+    for k, v in (state.get("comp_cache") or {}).items():
+        try:
+            dt = datetime.strptime(v.get("date", ""), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            if (now_dt - dt).days <= COMP_CACHE_DAYS:
+                fresh_cache[k] = v
+        except Exception:
+            continue
+    if len(fresh_cache) > MAX_CACHE_ENTRIES:
+        sorted_items = sorted(fresh_cache.items(), key=lambda kv: kv[1].get("date", ""))
+        fresh_cache = dict(sorted_items[-MAX_CACHE_ENTRIES:])
+    state["comp_cache"] = fresh_cache
+    state["seen_ids"] = (state.get("seen_ids") or [])[-MAX_CACHE_ENTRIES:]
+    if len(state.get("alerted") or {}) > MAX_CACHE_ENTRIES:
+        keys = list(state["alerted"].keys())[-MAX_CACHE_ENTRIES:]
+        state["alerted"] = {k: state["alerted"][k] for k in keys}
     STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
@@ -279,17 +300,52 @@ def main() -> None:
     ask_max = round((MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0)) / tax_mult, 2)
 
     token = get_ebay_token(app_id, cert_id)
-    seen_set = set(state["seen_ids"])
-    buckets: list[list[dict]] = []
-    for q in SEARCH_QUERIES:
-        q_cands = []
-        for cand in fetch_ebay_candidates(token, q, ask_min, ask_max):
-            if cand["id"] and cand["id"] not in seen_set:
-                seen_set.add(cand["id"])
-                q_cands.append(cand)
-        buckets.append(q_cands)
+    comp_cache = state.get("comp_cache", {})
+    alerted = state.get("alerted", {})
+    seen_set = set(state.get("seen_ids", []))
+    today = state["date"]
 
-    # Rotate starting category each run and round-robin across all 8 queries so no single bucket starves the others
+    # 1. Free eBay scan (0 CompSniper tokens) across all 8 queries
+    buckets: list[list[dict]] = []
+    cached_cands: list[dict] = []
+    seen_ebay_this_run: set[str] = set()
+    for q in SEARCH_QUERIES:
+        q_new = []
+        for cand in fetch_ebay_candidates(token, q, ask_min, ask_max):
+            cid = cand["id"]
+            if not cid or cid in seen_ebay_this_run:
+                continue
+            seen_ebay_this_run.add(cid)
+            ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
+            if ckey in comp_cache:
+                cached_cands.append(cand)
+            elif cid not in seen_set:
+                q_new.append(cand)
+        buckets.append(q_new)
+
+    # 2. Free check of all eBay matches already in comp_cache (0 CompSniper tokens)
+    cache_hits = 0
+    for cand in cached_cands:
+        ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
+        cinfo = comp_cache[ckey]
+        comp_val = float(cinfo.get("comp", 0.0))
+        comp_cnt = int(cinfo.get("cnt", 0))
+        if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
+            continue
+        disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
+        if disc_pct < MIN_DISCOUNT_PCT:
+            continue
+        prev_alert = alerted.get(cand["id"])
+        if prev_alert is not None and cand["all_in"] >= float(prev_alert):
+            continue
+        alerted[cand["id"]] = cand["all_in"]
+        est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
+        cache_hits += 1
+        print(f"CACHE HIT ({disc_pct:.1f}% off, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
+        if webhook_url:
+            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
+
+    # 3. Round-robin unseen cards for fresh CompSniper checks
     start_q = (state["comps_today"] // max(MAX_COMPS_PER_RUN, 1)) % len(buckets)
     rotated = buckets[start_q:] + buckets[:start_q]
     candidates: list[dict] = []
@@ -299,7 +355,7 @@ def main() -> None:
             if idx_b < len(b):
                 candidates.append(b[idx_b])
 
-    print(f"Found {len(candidates)} new eBay candidates.")
+    print(f"Found {len(cached_cands)} cached matches (0 tokens) and {len(candidates)} new eBay candidates.")
     checked = 0
     hits = 0
     for cand in candidates:
@@ -310,6 +366,8 @@ def main() -> None:
         checked += 1
 
         comp_val, comp_cnt = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
+        ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
+        comp_cache[ckey] = {"comp": round(comp_val, 2), "cnt": comp_cnt, "date": today}
         print(f"  [{checked}] '{cand['comp_q']}' ({cand['cond']}): {comp_cnt} comps, median ${comp_val:.2f} vs All-In ${cand['all_in']:.2f}")
         if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
             continue
@@ -317,6 +375,7 @@ def main() -> None:
         if disc_pct < MIN_DISCOUNT_PCT:
             continue
 
+        alerted[cand["id"]] = cand["all_in"]
         est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
         hits += 1
         print(f"HIT ({disc_pct:.1f}% off): {cand['title']} | All-In ${cand['all_in']:.2f} vs Comp ${comp_val:.2f}")
@@ -324,7 +383,7 @@ def main() -> None:
             send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
 
     save_state(state)
-    print(f"Run complete: {checked} comped ({state['comps_today']}/{DAILY_COMP_CAP} today), {hits} deals alerted.")
+    print(f"Run complete: {len(comp_cache)} cached cards | {cache_hits} free cache hits | {checked} new comped ({state['comps_today']}/{DAILY_COMP_CAP} today), {hits} new deals alerted.")
 
 
 if __name__ == "__main__":
