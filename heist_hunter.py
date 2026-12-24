@@ -26,6 +26,9 @@ MIN_DISCOUNT_PCT = float(os.environ.get("MIN_DISCOUNT_PCT", "15.0"))
 SALES_TAX_RATE = float(os.environ.get("SALES_TAX_RATE", "0.06"))  # 6% KY sales tax
 EBAY_FEE_RATE = 0.1325
 OUTBOUND_SHIPPING = 4.50
+BUYER_ZIP = os.environ.get("BUYER_ZIP", "40202")  # Louisville, KY for calculated shipping
+EBAY_HEADERS_CTX = f"contextualLocation=country%3DUS%2Czip%3D{BUYER_ZIP}"
+DEFAULT_CALC_SHIP = 5.50
 
 DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "50"))      # ~50 cards/day (~62 tokens/day at ~1.25/card)
 MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "16")) # 16 per run (2 per query x 8 queries)
@@ -168,10 +171,24 @@ def clean_title_for_comp(title: str, cond: str = "Raw") -> str:
     return " ".join(tokens[:10])
 
 
+def _extract_shipping(it: dict) -> float:
+    opts = it.get("shippingOptions") or []
+    if not opts:
+        return DEFAULT_CALC_SHIP
+    try:
+        return float(opts[0]["shippingCost"]["value"])
+    except (KeyError, TypeError, ValueError):
+        return DEFAULT_CALC_SHIP
+
+
 def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float) -> list[dict]:
     r = requests.get(
         "https://api.ebay.com/buy/browse/v1/item_summary/search",
-        headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+            "X-EBAY-C-ENDUSERCTX": EBAY_HEADERS_CTX,
+        },
         params={
             "q": query,
             "limit": 50,
@@ -196,13 +213,7 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
             price = float(it["price"]["value"])
         except (KeyError, TypeError, ValueError):
             continue
-        ship = 0.0
-        opts = it.get("shippingOptions") or []
-        if opts:
-            try:
-                ship = float(opts[0]["shippingCost"]["value"])
-            except (KeyError, TypeError, ValueError):
-                ship = 0.0
+        ship = _extract_shipping(it)
         all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
         if all_in > MAX_COMP_USD * (1.0 - MIN_DISCOUNT_PCT / 100.0):
             continue
@@ -233,7 +244,11 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
     ask_max = round(max_all_in / (1.0 + SALES_TAX_RATE), 2)
     r = requests.get(
         "https://api.ebay.com/buy/browse/v1/item_summary/search",
-        headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+        headers={
+            "Authorization": f"Bearer {token}",
+            "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+            "X-EBAY-C-ENDUSERCTX": EBAY_HEADERS_CTX,
+        },
         params={
             "q": comp_q,
             "limit": 10,
@@ -261,13 +276,7 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
             price = float(it["price"]["value"])
         except (KeyError, TypeError, ValueError):
             continue
-        ship = 0.0
-        opts = it.get("shippingOptions") or []
-        if opts:
-            try:
-                ship = float(opts[0]["shippingCost"]["value"])
-            except (KeyError, TypeError, ValueError):
-                ship = 0.0
+        ship = _extract_shipping(it)
         all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
         if all_in > max_all_in:
             continue

@@ -1144,7 +1144,11 @@ def fetch_ebay_active_listings(
             params["filter"] = ",".join(filters)
         r = requests.get(
             "https://api.ebay.com/buy/browse/v1/item_summary/search",
-            headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+            headers={
+                "Authorization": f"Bearer {token}",
+                "X-EBAY-C-MARKETPLACE-ID": "EBAY_US",
+                "X-EBAY-C-ENDUSERCTX": "contextualLocation=country%3DUS%2Czip%3D40202",
+            },
             params=params,
             timeout=20,
         )
