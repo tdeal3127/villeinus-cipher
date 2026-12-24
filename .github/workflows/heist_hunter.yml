@@ -6,6 +6,9 @@ on:
     - cron: "*/30 0-4,12-23 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   hunt:
     runs-on: ubuntu-latest
@@ -43,3 +46,16 @@ jobs:
         with:
           path: seen_listings.json
           key: heist-state-${{ github.run_id }}
+
+      - name: Mirror cache to hunter-state branch for Cipher viewer
+        if: always()
+        run: |
+          if [ -f seen_listings.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git checkout --orphan hunter-state
+            git reset
+            git add seen_listings.json
+            git commit -m "chore: update hunter-state cache"
+            git push origin hunter-state --force || echo "Mirror skipped (non-fatal)"
+          fi
