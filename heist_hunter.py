@@ -26,6 +26,8 @@ MIN_DISCOUNT_PCT = float(os.environ.get("MIN_DISCOUNT_PCT", "15.0"))
 SALES_TAX_RATE = float(os.environ.get("SALES_TAX_RATE", "0.06"))  # 6% KY sales tax
 EBAY_FEE_RATE = 0.1325
 OUTBOUND_SHIPPING = 4.50
+PSA_GRADING_COST = 47.00
+MIN_SLAB_NET_PROFIT = 5.00
 BUYER_ZIP = os.environ.get("BUYER_ZIP", "40202")  # Louisville, KY for calculated shipping
 EBAY_HEADERS_CTX = f"contextualLocation=country%3DUS%2Czip%3D{BUYER_ZIP}"
 DEFAULT_CALC_SHIP = 5.50
@@ -266,9 +268,20 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
     return out
 
 
-def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_all_in: float) -> list[dict]:
-    """Search eBay (0 CompSniper tokens) for a specific cached card+grade priced at or under target buy ceiling."""
-    ask_max = round(max_all_in / (1.0 + SALES_TAX_RATE), 2)
+def search_ebay_for_cached_card(
+    token: str,
+    comp_q: str,
+    target_cond: str,
+    max_all_in: float,
+    comp_val: float = 0.0,
+    raw_max_all_in: float = 0.0,
+) -> list[dict]:
+    """Search eBay (0 CompSniper tokens) for a cached card+grade (BIN hits, Best Offer, & Raw->PSA 9)."""
+    # Query up to comp_val (if known) so Best Offer listings at/near comp are also surfaced
+    ceil_usd = max(max_all_in, comp_val) if comp_val > 0 else max_all_in
+    ask_max = round(ceil_usd / (1.0 + SALES_TAX_RATE), 2)
+    base_q = " ".join(GRADE_NOISE_RE.sub(" ", comp_q).split())
+    search_q = base_q if (target_cond == "PSA 9" and raw_max_all_in > 1.0 and len(base_q.split()) >= 3) else comp_q
     r = requests.get(
         "https://api.ebay.com/buy/browse/v1/item_summary/search",
         headers={
@@ -277,8 +290,8 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
             "X-EBAY-C-ENDUSERCTX": EBAY_HEADERS_CTX,
         },
         params={
-            "q": comp_q,
-            "limit": 10,
+            "q": search_q,
+            "limit": 15,
             "category_ids": "261328",
             "sort": "price",
             "filter": f"buyingOptions:{{FIXED_PRICE}},price:[1.00..{ask_max:.2f}],priceCurrency:USD",
@@ -289,17 +302,23 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
         return []
     optional_tags = {"sp", "ssp", "case", "hit", "variation"}
     req_tokens = [tok.lower() for tok in comp_q.split() if len(tok) > 1 and tok.lower() not in optional_tags]
+    req_tokens_raw = [tok.lower() for tok in base_q.split() if len(tok) > 1 and tok.lower() not in optional_tags]
     hits = []
     for it in r.json().get("itemSummaries", []):
         title = it.get("title", "")
         t_low = title.lower()
         if JUNK_TITLE_RE.search(title):
             continue
-        if req_tokens and not all(tok in t_low for tok in req_tokens):
+        item_cond = classify_condition(title)
+        if item_cond == target_cond:
+            active_tokens = req_tokens
+        elif target_cond == "PSA 9" and raw_max_all_in > 1.0 and item_cond == "Raw":
+            active_tokens = req_tokens_raw
+        else:
             continue
-        if any(w in t_low and not any(w in req for req in req_tokens) for w in INSERT_AND_OTHER_SET_WORDS):
+        if active_tokens and not all(tok in t_low for tok in active_tokens):
             continue
-        if classify_condition(title) != target_cond:
+        if any(w in t_low and not any(w in req for req in active_tokens) for w in INSERT_AND_OTHER_SET_WORDS):
             continue
         try:
             price = float(it["price"]["value"])
@@ -307,17 +326,35 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
             continue
         ship = _extract_shipping(it)
         all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
-        if all_in > max_all_in:
+        buy_opts = set(it.get("buyingOptions") or [])
+        is_best_offer = "BEST_OFFER" in buy_opts
+        if item_cond == "Raw":
+            if all_in > raw_max_all_in:
+                continue
+            deal_type = "RAW_TO_SLAB"
+            max_offer = 0.0
+        elif all_in <= max_all_in:
+            deal_type = "BIN"
+            max_offer = 0.0
+        elif is_best_offer and comp_val > 0 and all_in <= comp_val:
+            max_offer = round((max_all_in / (1.0 + SALES_TAX_RATE)) - ship, 2)
+            if max_offer <= 1.0:
+                continue
+            deal_type = "BEST_OFFER"
+        else:
             continue
         hits.append(
             {
                 "id": it.get("itemId") or it.get("itemWebUrl", ""),
                 "title": title,
-                "cond": target_cond,
+                "cond": item_cond,
                 "price": price,
                 "ship": ship,
                 "all_in": all_in,
+                "deal_type": deal_type,
+                "max_offer": max_offer,
                 "comp_q": comp_q,
+                "raw_base_q": base_q,
                 "url": it.get("itemWebUrl", ""),
                 "thumb": (it.get("thumbnailImages") or [{}])[0].get("imageUrl") or (it.get("image") or {}).get("imageUrl", ""),
             }
@@ -325,7 +362,7 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
     return hits
 
 
-def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[float, int]:
+def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[float, int, float, float]:
     r = requests.get(
         "https://api.compsniper.com/v1/scrape",
         params={"keyword": query, "sold": "true", "ebaySite": "ebay.com"},
@@ -334,7 +371,7 @@ def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[
     )
     if r.status_code != 200:
         print(f"CompSniper HTTP {r.status_code} for '{query}'")
-        return 0.0, 0
+        return 0.0, 0, 0.0, 0.0
     optional_tags = {"sp", "ssp", "case", "hit", "variation"}
     req_tokens = [tok.lower() for tok in query.split() if len(tok) > 1 and tok.lower() not in optional_tags]
     prices = []
@@ -356,23 +393,70 @@ def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[
         except (TypeError, ValueError):
             continue
     if len(prices) < MIN_COMP_COUNT:
-        return 0.0, len(prices)
-    return float(statistics.median(prices)), len(prices)
+        return 0.0, len(prices), 0.0, 0.0
+    return float(statistics.median(prices)), len(prices), float(min(prices)), float(max(prices))
 
 
-def send_discord_alert(webhook_url: str, cand: dict, comp_val: float, comp_cnt: int, disc_pct: float, est_net: float) -> None:
-    embed = {
-        "title": f"🔥 {disc_pct:.1f}% OFF — {cand['title'][:180]}",
-        "url": cand["url"],
-        "color": 0x9333EA,
-        "fields": [
-            {"name": "All-In (w/ 6% Tax)", "value": f"**${cand['all_in']:.2f}** (${cand['price']:.2f} + ${cand['ship']:.2f} ship)", "inline": True},
-            {"name": f"30d {cand['cond']} Median", "value": f"**${comp_val:.2f}** ({comp_cnt} comps)", "inline": True},
-            {"name": "Est. Net Profit (eBay)", "value": f"**+${est_net:.2f}**", "inline": True},
-            {"name": "Comp Query Used", "value": cand["comp_q"], "inline": False},
-        ],
-        "footer": {"text": "The Cipher • Autonomous Heist Hunter"},
-    }
+def send_discord_alert(
+    webhook_url: str,
+    cand: dict,
+    comp_val: float,
+    comp_cnt: int,
+    disc_pct: float,
+    est_net: float,
+    comp_min: float = 0.0,
+    comp_max: float = 0.0,
+    is_drop: bool = False,
+    psa10_comp: float = 0.0,
+) -> None:
+    deal_type = cand.get("deal_type", "BIN")
+    sold_q = requests.utils.quote(f"{cand['comp_q']} {cand['cond']}".strip())
+    sold_url = f"https://www.ebay.com/sch/i.html?_nkw={sold_q}&LH_Sold=1&LH_Complete=1&_sop=13"
+    range_txt = f" | ${comp_min:.0f}–${comp_max:.0f}" if comp_max > 0 else ""
+
+    if deal_type == "RAW_TO_SLAB":
+        base_q = cand.get("raw_base_q") or cand["comp_q"]
+        psa9_sold_url = f"https://www.ebay.com/sch/i.html?_nkw={requests.utils.quote(f'{base_q} PSA 9')}&LH_Sold=1&LH_Complete=1&_sop=13"
+        psa10_sold_url = f"https://www.ebay.com/sch/i.html?_nkw={requests.utils.quote(f'{base_q} PSA 10')}&LH_Sold=1&LH_Complete=1&_sop=13"
+        total_in = cand["all_in"] + PSA_GRADING_COST
+        roi_pct = (est_net / total_in * 100.0) if total_in > 0 else 0.0
+        p10_txt = f"\nPSA 10 Upside: **${psa10_comp:.2f}**" if psa10_comp > 0 else ""
+        embed = {
+            "title": f"💎 RAW→PSA 9 (+${est_net:.2f} Floor) — {cand['title'][:155]}",
+            "url": cand["url"],
+            "color": 0x06B6D4,
+            "fields": [
+                {"name": "Raw All-In + $47 Grade", "value": f"**${cand['all_in']:.2f}** raw + **$47.00** = **${total_in:.2f}**", "inline": True},
+                {"name": "PSA 9 Floor (30d)", "value": f"**${comp_val:.2f}** ({comp_cnt} comps{range_txt}){p10_txt}", "inline": True},
+                {"name": "PSA 9 Floor Net", "value": f"**+${est_net:.2f}** ({roi_pct:.1f}% ROI)", "inline": True},
+                {"name": "Verify Links", "value": f"`{base_q}`\n[View Raw Listing ↗]({cand['url']}) • [PSA 9 Comps ↗]({psa9_sold_url}) • [PSA 10 Comps ↗]({psa10_sold_url})", "inline": False},
+            ],
+            "footer": {"text": "The Cipher • Autonomous Heist Hunter (Raw→PSA 9 Floor)"},
+        }
+    else:
+        if deal_type == "BEST_OFFER":
+            title_prefix = f"🤝 BEST OFFER (Offer ≤ ${cand['max_offer']:.2f})"
+            color = 0x3B82F6
+            allin_lbl = f"Listed **${cand['all_in']:.2f}** (${cand['price']:.2f} + ${cand['ship']:.2f} ship)\nTarget All-In ≤ **${cand['max_offer'] + cand['ship']:.2f}** + tax"
+        else:
+            drop_tag = " 📉 PRICE DROP" if is_drop else ""
+            title_prefix = f"🔥 {disc_pct:.1f}% OFF{drop_tag}"
+            color = 0xF59E0B if (disc_pct >= 25.0 or est_net >= 15.0) else 0x10B981
+            allin_lbl = f"**${cand['all_in']:.2f}** (${cand['price']:.2f} + ${cand['ship']:.2f} ship)"
+
+        roi_pct = (est_net / cand["all_in"] * 100.0) if cand["all_in"] > 0 else 0.0
+        embed = {
+            "title": f"{title_prefix} — {cand['title'][:170]}",
+            "url": cand["url"],
+            "color": color,
+            "fields": [
+                {"name": "All-In (w/ 6% Tax)", "value": allin_lbl, "inline": True},
+                {"name": f"30d {cand['cond']} Median", "value": f"**${comp_val:.2f}** ({comp_cnt} comps{range_txt})", "inline": True},
+                {"name": "Est. Net Profit (eBay)", "value": f"**+${est_net:.2f}** ({roi_pct:.1f}% ROI)", "inline": True},
+                {"name": "Comp Query & Verify", "value": f"`{cand['comp_q']}`\n[View Listing ↗]({cand['url']}) • [Verify Sold Comps ↗]({sold_url})", "inline": False},
+            ],
+            "footer": {"text": "The Cipher • Autonomous Heist Hunter"},
+        }
     if cand.get("thumb"):
         embed["thumbnail"] = {"url": cand["thumb"]}
     r = requests.post(webhook_url, json={"embeds": [embed]}, timeout=15)
@@ -407,6 +491,12 @@ def main() -> None:
 
     # 1. Targeted eBay check of EVERY card in comp_cache (0 CompSniper tokens)
     cache_items = list(comp_cache.items())
+    psa10_by_base = {}
+    for k10, v10 in cache_items:
+        if k10.endswith("|PSA 10"):
+            b10 = " ".join(GRADE_NOISE_RE.sub(" ", k10.rsplit("|", 1)[0]).split()).lower()
+            if b10:
+                psa10_by_base[b10] = float(v10.get("comp", 0.0))
     cache_hits = 0
     if cache_items:
         def _check_one(item_pair):
@@ -417,32 +507,55 @@ def main() -> None:
             cq_, cond_ = parts_
             comp_v = float(cinfo_.get("comp", 0.0))
             comp_c = int(cinfo_.get("cnt", 0))
+            comp_min_ = float(cinfo_.get("min", 0.0))
+            comp_max_ = float(cinfo_.get("max", 0.0))
             if comp_v < MIN_COMP_USD or comp_v > MAX_COMP_USD:
                 return []
             max_buy_ = round(comp_v * (1.0 - MIN_DISCOUNT_PCT / 100.0), 2)
-            found_ = search_ebay_for_cached_card(token, cq_, cond_, max_buy_)
-            return [(f, comp_v, comp_c) for f in found_]
+            raw_max_ = (
+                round((comp_v * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - PSA_GRADING_COST - MIN_SLAB_NET_PROFIT, 2)
+                if cond_ == "PSA 9" else 0.0
+            )
+            found_ = search_ebay_for_cached_card(token, cq_, cond_, max_buy_, comp_val=comp_v, raw_max_all_in=raw_max_)
+            return [(f, comp_v, comp_c, comp_min_, comp_max_, max_buy_) for f in found_]
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             futs = [pool.submit(_check_one, pair) for pair in cache_items]
             for fut in as_completed(futs):
                 try:
-                    for cand, comp_val, comp_cnt in fut.result():
+                    for cand, comp_val, comp_cnt, c_min, c_max, max_buy_ in fut.result():
+                        deal_type = cand.get("deal_type", "BIN")
+                        is_bo = deal_type == "BEST_OFFER"
+                        is_r2s = deal_type == "RAW_TO_SLAB"
                         disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
-                        if disc_pct < MIN_DISCOUNT_PCT:
+                        if not is_bo and not is_r2s and disc_pct < MIN_DISCOUNT_PCT:
                             continue
                         prev_alert = alerted.get(cand["id"])
                         if prev_alert is not None and cand["all_in"] >= float(prev_alert):
                             continue
+                        is_drop = prev_alert is not None and cand["all_in"] < float(prev_alert)
                         alerted[cand["id"]] = cand["all_in"]
-                        ckey_hit = f"{cand['comp_q'].lower()}|{cand['cond']}"
-                        if ckey_hit in comp_cache:
-                            comp_cache[ckey_hit]["last_hit"] = today
-                        est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
+                        if is_r2s:
+                            est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - PSA_GRADING_COST - cand["all_in"]
+                            psa10_up = psa10_by_base.get((cand.get("raw_base_q") or "").lower(), 0.0)
+                            tag_lbl = f"RAW->PSA 9 +${est_net:.2f}"
+                        else:
+                            psa10_up = 0.0
+                            ckey_hit = f"{cand['comp_q'].lower()}|{cand['cond']}"
+                            if not is_bo and ckey_hit in comp_cache:
+                                prev_cached_allin = comp_cache[ckey_hit].get("last_all_in")
+                                if prev_cached_allin is not None and cand["all_in"] < float(prev_cached_allin):
+                                    is_drop = True
+                                comp_cache[ckey_hit]["prev_all_in"] = prev_cached_allin
+                                comp_cache[ckey_hit]["last_all_in"] = round(cand["all_in"], 2)
+                                comp_cache[ckey_hit]["last_hit"] = today
+                            buy_basis = max_buy_ if is_bo else cand["all_in"]
+                            est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - buy_basis
+                            tag_lbl = "BEST OFFER" if is_bo else f"{disc_pct:.1f}% off"
                         cache_hits += 1
-                        print(f"CACHE HIT ({disc_pct:.1f}% off, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
+                        print(f"CACHE HIT ({tag_lbl}, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
                         if webhook_url:
-                            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
+                            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net, c_min, c_max, is_drop, psa10_up)
                 except Exception:
                     continue
 
@@ -481,9 +594,18 @@ def main() -> None:
         state["comps_today"] += 1
         checked += 1
 
-        comp_val, comp_cnt = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
+        comp_val, comp_cnt, comp_min, comp_max = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
         ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
-        comp_cache[ckey] = {"comp": round(comp_val, 2), "cnt": comp_cnt, "ship": round(cand["ship"], 2), "url": cand["url"], "date": today, "last_hit": ""}
+        comp_cache[ckey] = {
+            "comp": round(comp_val, 2),
+            "min": round(comp_min, 2),
+            "max": round(comp_max, 2),
+            "cnt": comp_cnt,
+            "ship": round(cand["ship"], 2),
+            "url": cand["url"],
+            "date": today,
+            "last_hit": "",
+        }
         print(f"  [{checked}] '{cand['comp_q']}' ({cand['cond']}): {comp_cnt} comps, median ${comp_val:.2f} vs All-In ${cand['all_in']:.2f}")
         if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
             continue
@@ -492,12 +614,13 @@ def main() -> None:
             continue
 
         comp_cache[ckey]["last_hit"] = today
+        comp_cache[ckey]["last_all_in"] = round(cand["all_in"], 2)
         alerted[cand["id"]] = cand["all_in"]
         est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
         hits += 1
         print(f"HIT ({disc_pct:.1f}% off): {cand['title']} | All-In ${cand['all_in']:.2f} vs Comp ${comp_val:.2f}")
         if webhook_url:
-            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
+            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net, comp_min, comp_max)
 
     save_state(state)
     print(f"Run complete: {len(comp_cache)} cached cards | {cache_hits} free cache hits | {checked} new comped ({state['comps_today']}/{DAILY_COMP_CAP} today), {hits} new deals alerted.")

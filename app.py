@@ -2579,7 +2579,9 @@ if heist_cache_open:
         unsafe_allow_html=True,
     )
     st.caption("Shows every card & 30-day median saved by your autonomous GitHub hunter (0 API tokens to view).")
-    if st.button("🔄 Load / Refresh Hunter Cache", type="primary", key="load_hunter_cache_btn"):
+    refresh_hc = st.button("🔄 Load / Refresh Hunter Cache", type="primary", key="load_hunter_cache_btn")
+    if refresh_hc or ("hunter_cache_payload" not in st.session_state and not st.session_state.get("_hc_autoloaded")):
+        st.session_state["_hc_autoloaded"] = True
         try:
             rc = requests.get(
                 f"https://raw.githubusercontent.com/tdeal3127/villeinus-cipher/hunter-state/seen_listings.json?v={int(time.time())}",
@@ -2587,10 +2589,11 @@ if heist_cache_open:
             )
             if rc.status_code == 200:
                 st.session_state["hunter_cache_payload"] = rc.json()
-            else:
+            elif refresh_hc:
                 st.info("Hunter cache hasn't been mirrored yet — it will appear right after the next GitHub Actions run.")
         except Exception as exc:
-            st.warning(f"Could not load hunter cache: {exc}")
+            if refresh_hc:
+                st.warning(f"Could not load hunter cache: {exc}")
     hc_data = st.session_state.get("hunter_cache_payload")
     if hc_data:
         cc_map = hc_data.get("comp_cache", {})
@@ -2609,13 +2612,25 @@ if heist_cache_open:
                 cq_ = parts_[0] if len(parts_) == 2 else ckey_
                 cond_ = parts_[1] if len(parts_) == 2 else "Raw"
                 comp_v = float(cval_.get("comp", 0.0))
+                max_allin_v = round(comp_v * 0.85, 2)
+                last_allin_v = cval_.get("last_all_in")
+                prev_allin_v = cval_.get("prev_all_in")
+                buy_basis = float(last_allin_v) if last_allin_v is not None else max_allin_v
+                est_net_v = round((comp_v * (1.0 - 0.1325)) - 4.50 - buy_basis, 2)
+                c_min = float(cval_.get("min") or 0.0)
+                c_max = float(cval_.get("max") or 0.0)
+                range_lbl = f"${c_min:.0f}–${c_max:.0f}" if c_max > 0 else "—"
                 ship_v = cval_.get("ship")
-                q_link = f"https://www.ebay.com/sch/i.html?_nkw={requests.utils.quote(f'{cq_} {cond_}'.strip())}&_sop=15&LH_BIN=1"
+                q_enc = requests.utils.quote(f"{cq_} {cond_}".strip())
+                q_link = f"https://www.ebay.com/sch/i.html?_nkw={q_enc}&_sop=15&LH_BIN=1"
+                sold_link = f"https://www.ebay.com/sch/i.html?_nkw={q_enc}&LH_Sold=1&LH_Complete=1&_sop=13"
                 lh_str = str(cval_.get("last_hit") or "").strip()
                 if lh_str:
                     try:
                         days_since = max(0, (now_utc - datetime.strptime(lh_str, "%Y-%m-%d").date()).days)
                         since_lbl = f"{days_since}d ago" if days_since > 0 else "Today"
+                        if last_allin_v is not None and prev_allin_v is not None and float(last_allin_v) < float(prev_allin_v):
+                            since_lbl = f"📉 Drop ({since_lbl})"
                     except Exception:
                         since_lbl = "Never"
                 else:
@@ -2624,9 +2639,12 @@ if heist_cache_open:
                     {
                         "Card Query": cq_,
                         "eBay": q_link,
+                        "Sold": sold_link,
                         "Grade": cond_,
                         "30d Median ($)": round(comp_v, 2),
-                        "Max All-In (15% Off)": round(comp_v * 0.85, 2),
+                        "Max All-In (15% Off)": max_allin_v,
+                        "Est. Net ($)": est_net_v,
+                        "Comp Range": range_lbl,
                         "Shipping ($)": None if ship_v is None else round(float(ship_v), 2),
                         "Comps (#)": int(cval_.get("cnt", 0)),
                         "Date Cached": cval_.get("date", ""),
@@ -2689,8 +2707,10 @@ if heist_cache_open:
                 hide_index=True,
                 column_config={
                     "eBay": st.column_config.LinkColumn("eBay", display_text="View ↗"),
+                    "Sold": st.column_config.LinkColumn("Sold Comps", display_text="Sold ↗"),
                     "30d Median ($)": st.column_config.NumberColumn("30d Median", format="$%.2f"),
                     "Max All-In (15% Off)": st.column_config.NumberColumn("Max All-In (15% Off)", format="$%.2f"),
+                    "Est. Net ($)": st.column_config.NumberColumn("Est. Net", format="$%.2f"),
                     "Shipping ($)": st.column_config.NumberColumn("Shipping", format="$%.2f"),
                 },
             )
