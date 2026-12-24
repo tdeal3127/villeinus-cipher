@@ -33,7 +33,7 @@ DEFAULT_CALC_SHIP = 5.50
 DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "50"))      # ~50 cards/day (~62 tokens/day at ~1.25/card)
 MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "16")) # 16 per run (2 per query x 8 queries)
 MIN_COMP_COUNT = 2
-COMP_CACHE_DAYS = int(os.environ.get("COMP_CACHE_DAYS", "14"))    # Re-comp a card+grade after 14 days
+COMP_CACHE_DAYS = int(os.environ.get("COMP_CACHE_DAYS", "30"))    # Re-comp a card+grade after 30 days
 MAX_CACHE_ENTRIES = int(os.environ.get("MAX_CACHE_ENTRIES", "1600")) # <=1,600 x 3 runs + broad = <5,000 eBay calls/day
 
 SEARCH_QUERIES = [
