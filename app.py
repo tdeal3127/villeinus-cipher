@@ -2606,20 +2606,65 @@ if heist_cache_open:
                 cq_ = parts_[0] if len(parts_) == 2 else ckey_
                 cond_ = parts_[1] if len(parts_) == 2 else "Raw"
                 comp_v = float(cval_.get("comp", 0.0))
+                ship_v = cval_.get("ship")
                 hc_rows.append(
                     {
                         "Card Query": cq_,
                         "Grade": cond_,
                         "30d Median ($)": round(comp_v, 2),
                         "Max All-In (15% Off)": round(comp_v * 0.85, 2),
+                        "Shipping ($)": None if ship_v is None else round(float(ship_v), 2),
                         "Comps (#)": int(cval_.get("cnt", 0)),
                         "Date Cached": cval_.get("date", ""),
                     }
                 )
             df_hc = pd.DataFrame(hc_rows).sort_values(["Date Cached", "30d Median ($)"], ascending=[False, False])
-            hc_filter = st.text_input("Filter Cached Cards", placeholder="e.g. Bijan, PSA 10, Prizm...", key="hc_filter_txt")
+
+            with st.container(border=True):
+                hf1, hf2, hf3, hf4 = st.columns([1.8, 1.2, 1.1, 0.8])
+                with hf1:
+                    hc_filter = st.text_input("Search Card / Set / Player", placeholder="e.g. Bijan, Prizm, Mosaic, Optic...", key="hc_filter_txt")
+                with hf2:
+                    avail_years = sorted(
+                        {y for cq_ in df_hc["Card Query"] for y in re.findall(r"\b(19\d\d|20\d\d)\b", str(cq_))},
+                        reverse=True,
+                    )
+                    hc_years = st.multiselect("Year(s)", options=avail_years, default=[], placeholder="All years", key="hc_years_ms")
+                with hf3:
+                    avail_grades = sorted(df_hc["Grade"].dropna().unique().tolist())
+                    hc_grades = st.multiselect("Grade(s)", options=avail_grades, default=[], placeholder="All grades", key="hc_grades_ms")
+                with hf4:
+                    hc_min_comps = st.number_input("Min Comps (#)", min_value=0, max_value=500, value=0, step=1, key="hc_min_comps")
+
+                hr1, hr2, hr3, hr4 = st.columns(4)
+                with hr1:
+                    hc_med_min = st.number_input("Min 30d Median ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, key="hc_med_min")
+                with hr2:
+                    hc_med_max = st.number_input("Max 30d Median ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, help="0 = no upper limit", key="hc_med_max")
+                with hr3:
+                    hc_allin_min = st.number_input("Min Max All-In ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, key="hc_allin_min")
+                with hr4:
+                    hc_allin_max = st.number_input("Max All-In Cap ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, help="0 = no upper limit", key="hc_allin_max")
+
             if hc_filter.strip():
-                df_hc = df_hc[df_hc["Card Query"].str.contains(hc_filter.strip(), case=False, na=False) | df_hc["Grade"].str.contains(hc_filter.strip(), case=False, na=False)]
+                df_hc = df_hc[df_hc["Card Query"].str.contains(hc_filter.strip(), case=False, na=False)]
+            if hc_years:
+                yr_pat = r"\b(?:" + "|".join(re.escape(y) for y in hc_years) + r")\b"
+                df_hc = df_hc[df_hc["Card Query"].str.contains(yr_pat, regex=True, na=False)]
+            if hc_grades:
+                df_hc = df_hc[df_hc["Grade"].isin(hc_grades)]
+            if hc_min_comps > 0:
+                df_hc = df_hc[df_hc["Comps (#)"] >= int(hc_min_comps)]
+            if hc_med_min > 0:
+                df_hc = df_hc[df_hc["30d Median ($)"] >= float(hc_med_min)]
+            if hc_med_max > 0:
+                df_hc = df_hc[df_hc["30d Median ($)"] <= float(hc_med_max)]
+            if hc_allin_min > 0:
+                df_hc = df_hc[df_hc["Max All-In (15% Off)"] >= float(hc_allin_min)]
+            if hc_allin_max > 0:
+                df_hc = df_hc[df_hc["Max All-In (15% Off)"] <= float(hc_allin_max)]
+
+            st.caption(f"Showing **{len(df_hc)}** of **{len(hc_rows)}** cached cards")
             st.dataframe(
                 df_hc,
                 width="stretch",
@@ -2627,6 +2672,7 @@ if heist_cache_open:
                 column_config={
                     "30d Median ($)": st.column_config.NumberColumn("30d Median", format="$%.2f"),
                     "Max All-In (15% Off)": st.column_config.NumberColumn("Max All-In (15% Off)", format="$%.2f"),
+                    "Shipping ($)": st.column_config.NumberColumn("Shipping", format="$%.2f"),
                 },
             )
         else:
