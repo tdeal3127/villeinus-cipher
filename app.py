@@ -2600,6 +2600,9 @@ if heist_cache_open:
             f"Total Cached Cards: **{len(cc_map)}/1,600**"
         )
         if cc_map:
+            from datetime import datetime, timezone
+
+            now_utc = datetime.now(timezone.utc).date()
             hc_rows = []
             for ckey_, cval_ in cc_map.items():
                 parts_ = ckey_.rsplit("|", 1)
@@ -2607,15 +2610,27 @@ if heist_cache_open:
                 cond_ = parts_[1] if len(parts_) == 2 else "Raw"
                 comp_v = float(cval_.get("comp", 0.0))
                 ship_v = cval_.get("ship")
+                q_link = f"https://www.ebay.com/sch/i.html?_nkw={requests.utils.quote(f'{cq_} {cond_}'.strip())}&_sop=15&LH_BIN=1"
+                lh_str = str(cval_.get("last_hit") or "").strip()
+                if lh_str:
+                    try:
+                        days_since = max(0, (now_utc - datetime.strptime(lh_str, "%Y-%m-%d").date()).days)
+                        since_lbl = f"{days_since}d ago" if days_since > 0 else "Today"
+                    except Exception:
+                        since_lbl = "Never"
+                else:
+                    since_lbl = "Never"
                 hc_rows.append(
                     {
                         "Card Query": cq_,
+                        "eBay": q_link,
                         "Grade": cond_,
                         "30d Median ($)": round(comp_v, 2),
                         "Max All-In (15% Off)": round(comp_v * 0.85, 2),
                         "Shipping ($)": None if ship_v is None else round(float(ship_v), 2),
                         "Comps (#)": int(cval_.get("cnt", 0)),
                         "Date Cached": cval_.get("date", ""),
+                        "Last Match": since_lbl,
                     }
                 )
             df_hc = pd.DataFrame(hc_rows).sort_values(["Date Cached", "30d Median ($)"], ascending=[False, False])
@@ -2670,6 +2685,7 @@ if heist_cache_open:
                 width="stretch",
                 hide_index=True,
                 column_config={
+                    "eBay": st.column_config.LinkColumn("eBay", display_text="View ↗"),
                     "30d Median ($)": st.column_config.NumberColumn("30d Median", format="$%.2f"),
                     "Max All-In (15% Off)": st.column_config.NumberColumn("Max All-In (15% Off)", format="$%.2f"),
                     "Shipping ($)": st.column_config.NumberColumn("Shipping", format="$%.2f"),

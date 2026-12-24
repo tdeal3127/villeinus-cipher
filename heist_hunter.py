@@ -120,7 +120,10 @@ def save_state(state: dict) -> None:
         except Exception:
             continue
     if len(fresh_cache) > MAX_CACHE_ENTRIES:
-        sorted_items = sorted(fresh_cache.items(), key=lambda kv: kv[1].get("date", ""))
+        sorted_items = sorted(
+            fresh_cache.items(),
+            key=lambda kv: (kv[1].get("last_hit", ""), kv[1].get("date", "")),
+        )
         fresh_cache = dict(sorted_items[-MAX_CACHE_ENTRIES:])
     state["comp_cache"] = fresh_cache
     state["seen_ids"] = (state.get("seen_ids") or [])[-MAX_CACHE_ENTRIES:]
@@ -404,6 +407,9 @@ def main() -> None:
                         if prev_alert is not None and cand["all_in"] >= float(prev_alert):
                             continue
                         alerted[cand["id"]] = cand["all_in"]
+                        ckey_hit = f"{cand['comp_q'].lower()}|{cand['cond']}"
+                        if ckey_hit in comp_cache:
+                            comp_cache[ckey_hit]["last_hit"] = today
                         est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
                         cache_hits += 1
                         print(f"CACHE HIT ({disc_pct:.1f}% off, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
@@ -449,7 +455,7 @@ def main() -> None:
 
         comp_val, comp_cnt = fetch_compsniper_median(cs_key, cand["comp_q"], cand["cond"])
         ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
-        comp_cache[ckey] = {"comp": round(comp_val, 2), "cnt": comp_cnt, "date": today}
+        comp_cache[ckey] = {"comp": round(comp_val, 2), "cnt": comp_cnt, "ship": round(cand["ship"], 2), "url": cand["url"], "date": today, "last_hit": ""}
         print(f"  [{checked}] '{cand['comp_q']}' ({cand['cond']}): {comp_cnt} comps, median ${comp_val:.2f} vs All-In ${cand['all_in']:.2f}")
         if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
             continue
@@ -457,6 +463,7 @@ def main() -> None:
         if disc_pct < MIN_DISCOUNT_PCT:
             continue
 
+        comp_cache[ckey]["last_hit"] = today
         alerted[cand["id"]] = cand["all_in"]
         est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
         hits += 1
