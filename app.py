@@ -1299,7 +1299,7 @@ if "target_roi_pct" not in st.session_state:
 if "anchor_mode" not in st.session_state:
     st.session_state.anchor_mode = "30-Day Median (Spec Default)"
 if "nav_section" not in st.session_state:
-    st.session_state.nav_section = "Sales Data"
+    st.session_state.nav_section = "Heist Cache"
 if "sales_submode" not in st.session_state:
     st.session_state.sales_submode = "Live Sold Comps"
 if "sell_platform" not in st.session_state:
@@ -1391,44 +1391,7 @@ with st.sidebar:
 
     nav = st.session_state.nav_section
 
-    st.subheader("1. Sales Data")
-    st.button(
-        "📊 Sales Data",
-        key="nav_sales",
-        type="primary" if nav == "Sales Data" else "secondary",
-        use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Sales Data"}),
-    )
-    if nav == "Sales Data":
-        st.radio(
-            "Sales Data Source",
-            options=["Live Sold Comps", "Manual / Paste Comps"],
-            key="sales_submode",
-            label_visibility="collapsed",
-        )
-
-    st.divider()
-    st.subheader("2. Targets")
-    st.button(
-        "Buy Targets",
-        key="nav_targets",
-        type="primary" if nav == "Targets" else "secondary",
-        use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Targets"}),
-    )
-
-    st.divider()
-    st.subheader("3. Heist Protocol")
-    st.button(
-        "Plan a Heist",
-        key="nav_heist",
-        type="primary" if nav == "Heist Protocol" else "secondary",
-        use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Heist Protocol"}),
-    )
-
-    st.divider()
-    st.subheader("4. Heist Cache")
+    st.subheader("1. Heist Cache")
     st.button(
         "📋 Heist Cache (1,600 List)",
         key="nav_heist_cache",
@@ -1438,28 +1401,17 @@ with st.sidebar:
     )
 
     st.divider()
-    st.subheader("5. Centering Checker")
+    st.subheader("2. Heist Protocol")
     st.button(
-        "📐 Centering Checker",
-        key="nav_centering",
-        type="primary" if nav == "Centering Checker" else "secondary",
+        "Plan a Heist",
+        key="nav_heist",
+        type="primary" if nav == "Heist Protocol" else "secondary",
         use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Centering Checker"}),
+        on_click=lambda: st.session_state.update({"nav_section": "Heist Protocol"}),
     )
 
-    centering_open = nav == "Centering Checker"
-    heist_cache_open = nav == "Heist Cache"
-    if nav == "Sales Data":
-        data_mode = st.session_state.sales_submode
-    elif nav == "Targets":
-        data_mode = "eBay Live Listings (Buy Side)"
-    elif nav == "Heist Protocol":
-        data_mode = "Deal Finder"
-    else:
-        data_mode = "Live Sold Comps"
-
     st.divider()
-    st.subheader("6. PSA Cert # Slab Scanner")
+    st.subheader("3. PSA Cert # Slab Scanner")
     psa_cert_input = st.text_input(
         "Verify PSA Cert # (e.g. 100855050)",
         placeholder="Enter 8-9 digit Cert #...",
@@ -1478,6 +1430,54 @@ with st.sidebar:
             if cert_res["market_hits"]:
                 for mh in cert_res["market_hits"]:
                     st.caption(f"💰 **{mh['source']}:** \\${mh['price']} ({mh['date']}) — {mh['title']}")
+
+    st.divider()
+    st.subheader("4. Centering Checker")
+    st.button(
+        "📐 Centering Checker",
+        key="nav_centering",
+        type="primary" if nav == "Centering Checker" else "secondary",
+        use_container_width=True,
+        on_click=lambda: st.session_state.update({"nav_section": "Centering Checker"}),
+    )
+
+    st.divider()
+    st.subheader("5. Sales Data")
+    st.button(
+        "📊 Sales Data",
+        key="nav_sales",
+        type="primary" if nav == "Sales Data" else "secondary",
+        use_container_width=True,
+        on_click=lambda: st.session_state.update({"nav_section": "Sales Data"}),
+    )
+    if nav == "Sales Data":
+        st.radio(
+            "Sales Data Source",
+            options=["Live Sold Comps", "Manual / Paste Comps"],
+            key="sales_submode",
+            label_visibility="collapsed",
+        )
+
+    st.divider()
+    st.subheader("6. Targets")
+    st.button(
+        "Buy Targets",
+        key="nav_targets",
+        type="primary" if nav == "Targets" else "secondary",
+        use_container_width=True,
+        on_click=lambda: st.session_state.update({"nav_section": "Targets"}),
+    )
+
+    centering_open = nav == "Centering Checker"
+    heist_cache_open = nav == "Heist Cache"
+    if nav == "Sales Data":
+        data_mode = st.session_state.sales_submode
+    elif nav == "Targets":
+        data_mode = "eBay Live Listings (Buy Side)"
+    elif nav == "Heist Protocol":
+        data_mode = "Deal Finder"
+    else:
+        data_mode = "Live Sold Comps"
 
 
 # ---------------------------------------------------------------------------
