@@ -60,6 +60,19 @@ UPSIDE_RE = re.compile(
     r"\b(psa\s*(?:9|10)|bgs\s*(?:9\.5|10)|auto|autograph|rpa|ssp|sp|case\s*hit|downtown|kaboom|color\s*blast|stained\s*glass)\b|/\d+",
     re.IGNORECASE,
 )
+SPECIFICITY_RE = re.compile(
+    r"(/\d+|#\s*\d+|\b\d{1,4}\b(?<!2017)(?<!2018)(?<!2019)(?<!2020)(?<!2021)(?<!2022)(?<!2023)(?<!2024)(?<!2025)(?<!2026)|"
+    r"\b(?:silver|holo|disco|wave|ice|cracked|shimmer|scope|pulsar|mojo|tiger|zebra|peacock|snakeskin|camo|"
+    r"red|blue|green|orange|purple|pink|gold|black|white|teal|aqua|neon|hyper|laser|velocity|checkerboard|"
+    r"auto|autograph|rpa|patch|downtown|kaboom|color\s*blast|stained\s*glass|micro\s*mosaic|explosive)\b)",
+    re.IGNORECASE,
+)
+INSERT_AND_OTHER_SET_WORDS = [
+    "draft", "flashback", "emergent", "portals", "prizm break", "fireworks", "hype",
+    "prizmatic", "instant impact", "premier jersey", "rookie gear", "variation",
+    "select", "mosaic", "optic", "donruss", "rookies & stars", "chronicles",
+    "contenders", "illusions", "zenith", "score", "prestige", "absolute",
+]
 NOISE_RE = re.compile(
     r"\b(?:gem\s*mint|mint|nm-mt|nm|near\s*mint|invest|hot|rare|look|l@@k|read|"
     r"free\s*ship(?:ping)?|ship|fast|ebay|card|cards|football|basketball|baseball|rc|rookie|"
@@ -100,7 +113,12 @@ def load_state() -> dict:
                 data["date"] = today
                 data["comps_today"] = 0
             data.setdefault("seen_ids", [])
-            data.setdefault("comp_cache", {})
+            # Auto-prune legacy vague cache entries (missing card # / parallel / specificity)
+            raw_cc = data.get("comp_cache") or {}
+            data["comp_cache"] = {
+                k: v for k, v in raw_cc.items()
+                if len(k.rsplit("|", 1)[0].split()) >= 4 and SPECIFICITY_RE.search(k.rsplit("|", 1)[0])
+            }
             data.setdefault("alerted", {})
             return data
         except Exception:
@@ -224,7 +242,7 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
         if cond == "Other Slab":
             continue
         comp_q = clean_title_for_comp(title, cond)
-        if len(comp_q.split()) < 3:
+        if len(comp_q.split()) < 4 or not SPECIFICITY_RE.search(comp_q):
             continue
         out.append(
             {
@@ -273,6 +291,8 @@ def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_a
             continue
         if req_tokens and not all(tok in t_low for tok in req_tokens):
             continue
+        if any(w in t_low and not any(w in req for req in req_tokens) for w in INSERT_AND_OTHER_SET_WORDS):
+            continue
         if classify_condition(title) != target_cond:
             continue
         try:
@@ -318,6 +338,8 @@ def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[
         if JUNK_TITLE_RE.search(title):
             continue
         if req_tokens and not all(tok in t_low for tok in req_tokens):
+            continue
+        if any(w in t_low and not any(w in req for req in req_tokens) for w in INSERT_AND_OTHER_SET_WORDS):
             continue
         if classify_condition(title) != target_cond:
             continue
