@@ -26,8 +26,8 @@ SALES_TAX_RATE = float(os.environ.get("SALES_TAX_RATE", "0.06"))  # 6% KY sales 
 EBAY_FEE_RATE = 0.1325
 OUTBOUND_SHIPPING = 4.50
 
-DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "35"))      # ~35 cards/day (~50-65 tokens/day, <=2k/mo)
-MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "4")) # 4 per 30-min run
+DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "50"))      # ~50 cards/day (~62 tokens/day at ~1.25/card)
+MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "16")) # 16 per run (2 per query x 8 queries)
 MIN_COMP_COUNT = 2
 COMP_CACHE_DAYS = int(os.environ.get("COMP_CACHE_DAYS", "14"))    # Re-comp a card+grade after 14 days
 MAX_CACHE_ENTRIES = int(os.environ.get("MAX_CACHE_ENTRIES", "2000"))
