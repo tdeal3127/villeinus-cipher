@@ -7,6 +7,7 @@ Designed to run on a GitHub Actions schedule within a ~2,000 CompSniper tokens/m
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import json
 import os
@@ -30,7 +31,7 @@ DAILY_COMP_CAP = int(os.environ.get("DAILY_COMP_CAP", "50"))      # ~50 cards/da
 MAX_COMPS_PER_RUN = int(os.environ.get("MAX_COMPS_PER_RUN", "16")) # 16 per run (2 per query x 8 queries)
 MIN_COMP_COUNT = 2
 COMP_CACHE_DAYS = int(os.environ.get("COMP_CACHE_DAYS", "14"))    # Re-comp a card+grade after 14 days
-MAX_CACHE_ENTRIES = int(os.environ.get("MAX_CACHE_ENTRIES", "2000"))
+MAX_CACHE_ENTRIES = int(os.environ.get("MAX_CACHE_ENTRIES", "1600")) # <=1,600 x 3 runs + broad = <5,000 eBay calls/day
 
 SEARCH_QUERIES = [
     "NFL PSA 10",
@@ -227,6 +228,65 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
     return out
 
 
+def search_ebay_for_cached_card(token: str, comp_q: str, target_cond: str, max_all_in: float) -> list[dict]:
+    """Search eBay (0 CompSniper tokens) for a specific cached card+grade priced at or under target buy ceiling."""
+    ask_max = round(max_all_in / (1.0 + SALES_TAX_RATE), 2)
+    r = requests.get(
+        "https://api.ebay.com/buy/browse/v1/item_summary/search",
+        headers={"Authorization": f"Bearer {token}", "X-EBAY-C-MARKETPLACE-ID": "EBAY_US"},
+        params={
+            "q": comp_q,
+            "limit": 10,
+            "category_ids": "261328",
+            "sort": "price",
+            "filter": f"buyingOptions:{{FIXED_PRICE}},price:[1.00..{ask_max:.2f}],priceCurrency:USD",
+        },
+        timeout=15,
+    )
+    if r.status_code != 200:
+        return []
+    optional_tags = {"sp", "ssp", "case", "hit", "variation"}
+    req_tokens = [tok.lower() for tok in comp_q.split() if len(tok) > 1 and tok.lower() not in optional_tags]
+    hits = []
+    for it in r.json().get("itemSummaries", []):
+        title = it.get("title", "")
+        t_low = title.lower()
+        if JUNK_TITLE_RE.search(title):
+            continue
+        if req_tokens and not all(tok in t_low for tok in req_tokens):
+            continue
+        if classify_condition(title) != target_cond:
+            continue
+        try:
+            price = float(it["price"]["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        ship = 0.0
+        opts = it.get("shippingOptions") or []
+        if opts:
+            try:
+                ship = float(opts[0]["shippingCost"]["value"])
+            except (KeyError, TypeError, ValueError):
+                ship = 0.0
+        all_in = round((price + ship) * (1.0 + SALES_TAX_RATE), 2)
+        if all_in > max_all_in:
+            continue
+        hits.append(
+            {
+                "id": it.get("itemId") or it.get("itemWebUrl", ""),
+                "title": title,
+                "cond": target_cond,
+                "price": price,
+                "ship": ship,
+                "all_in": all_in,
+                "comp_q": comp_q,
+                "url": it.get("itemWebUrl", ""),
+                "thumb": (it.get("thumbnailImages") or [{}])[0].get("imageUrl") or (it.get("image") or {}).get("imageUrl", ""),
+            }
+        )
+    return hits
+
+
 def fetch_compsniper_median(cs_key: str, query: str, target_cond: str) -> tuple[float, int]:
     r = requests.get(
         "https://api.compsniper.com/v1/scrape",
@@ -305,9 +365,46 @@ def main() -> None:
     seen_set = set(state.get("seen_ids", []))
     today = state["date"]
 
-    # 1. Free eBay scan (0 CompSniper tokens) across all 8 queries
+    # 1. Targeted eBay check of EVERY card in comp_cache (0 CompSniper tokens)
+    cache_items = list(comp_cache.items())
+    cache_hits = 0
+    if cache_items:
+        def _check_one(item_pair):
+            ckey_, cinfo_ = item_pair
+            parts_ = ckey_.rsplit("|", 1)
+            if len(parts_) != 2:
+                return []
+            cq_, cond_ = parts_
+            comp_v = float(cinfo_.get("comp", 0.0))
+            comp_c = int(cinfo_.get("cnt", 0))
+            if comp_v < MIN_COMP_USD or comp_v > MAX_COMP_USD:
+                return []
+            max_buy_ = round(comp_v * (1.0 - MIN_DISCOUNT_PCT / 100.0), 2)
+            found_ = search_ebay_for_cached_card(token, cq_, cond_, max_buy_)
+            return [(f, comp_v, comp_c) for f in found_]
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futs = [pool.submit(_check_one, pair) for pair in cache_items]
+            for fut in as_completed(futs):
+                try:
+                    for cand, comp_val, comp_cnt in fut.result():
+                        disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
+                        if disc_pct < MIN_DISCOUNT_PCT:
+                            continue
+                        prev_alert = alerted.get(cand["id"])
+                        if prev_alert is not None and cand["all_in"] >= float(prev_alert):
+                            continue
+                        alerted[cand["id"]] = cand["all_in"]
+                        est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
+                        cache_hits += 1
+                        print(f"CACHE HIT ({disc_pct:.1f}% off, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
+                        if webhook_url:
+                            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
+                except Exception:
+                    continue
+
+    # 2. Free eBay scan (0 CompSniper tokens) across all 8 queries for new unseen cards
     buckets: list[list[dict]] = []
-    cached_cands: list[dict] = []
     seen_ebay_this_run: set[str] = set()
     for q in SEARCH_QUERIES:
         q_new = []
@@ -317,33 +414,9 @@ def main() -> None:
                 continue
             seen_ebay_this_run.add(cid)
             ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
-            if ckey in comp_cache:
-                cached_cands.append(cand)
-            elif cid not in seen_set:
+            if ckey not in comp_cache and cid not in seen_set:
                 q_new.append(cand)
         buckets.append(q_new)
-
-    # 2. Free check of all eBay matches already in comp_cache (0 CompSniper tokens)
-    cache_hits = 0
-    for cand in cached_cands:
-        ckey = f"{cand['comp_q'].lower()}|{cand['cond']}"
-        cinfo = comp_cache[ckey]
-        comp_val = float(cinfo.get("comp", 0.0))
-        comp_cnt = int(cinfo.get("cnt", 0))
-        if comp_val < MIN_COMP_USD or comp_val > MAX_COMP_USD:
-            continue
-        disc_pct = ((comp_val - cand["all_in"]) / comp_val) * 100.0
-        if disc_pct < MIN_DISCOUNT_PCT:
-            continue
-        prev_alert = alerted.get(cand["id"])
-        if prev_alert is not None and cand["all_in"] >= float(prev_alert):
-            continue
-        alerted[cand["id"]] = cand["all_in"]
-        est_net = (comp_val * (1.0 - EBAY_FEE_RATE)) - OUTBOUND_SHIPPING - cand["all_in"]
-        cache_hits += 1
-        print(f"CACHE HIT ({disc_pct:.1f}% off, 0 tokens): {cand['title']} | All-In ${cand['all_in']:.2f} vs Cached Comp ${comp_val:.2f}")
-        if webhook_url:
-            send_discord_alert(webhook_url, cand, comp_val, comp_cnt, disc_pct, est_net)
 
     # 3. Round-robin unseen cards for fresh CompSniper checks
     start_q = (state["comps_today"] // max(MAX_COMPS_PER_RUN, 1)) % len(buckets)
@@ -355,7 +428,7 @@ def main() -> None:
             if idx_b < len(b):
                 candidates.append(b[idx_b])
 
-    print(f"Found {len(cached_cands)} cached matches (0 tokens) and {len(candidates)} new eBay candidates.")
+    print(f"Checked {len(cache_items)} cached cards on eBay (0 tokens) | Found {len(candidates)} new eBay candidates.")
     checked = 0
     hits = 0
     for cand in candidates:

@@ -3256,6 +3256,61 @@ elif data_mode == "Deal Finder":
                             "Title": st.column_config.TextColumn("Title", width="large"),
                         },
                     )
+
+        with st.expander("📋 View Rolling Hunter Cache (1,600-Card List)", expanded=False):
+            st.caption("Shows every card & 30-day median saved by your autonomous GitHub hunter (0 API tokens to view).")
+            if st.button("🔄 Load / Refresh Hunter Cache", key="load_hunter_cache_btn"):
+                try:
+                    rc = requests.get(
+                        f"https://raw.githubusercontent.com/tdeal3127/villeinus-cipher/hunter-state/seen_listings.json?v={int(time.time())}",
+                        timeout=10,
+                    )
+                    if rc.status_code == 200:
+                        st.session_state["hunter_cache_payload"] = rc.json()
+                    else:
+                        st.info("Hunter cache hasn't been mirrored yet — it will appear right after the next GitHub Actions run.")
+                except Exception as exc:
+                    st.warning(f"Could not load hunter cache: {exc}")
+            hc_data = st.session_state.get("hunter_cache_payload")
+            if hc_data:
+                cc_map = hc_data.get("comp_cache", {})
+                st.caption(
+                    f"Last Run Date: **{hc_data.get('date', 'N/A')}** • "
+                    f"Comped Today: **{hc_data.get('comps_today', 0)}/50** • "
+                    f"Total Cached Cards: **{len(cc_map)}/1,600**"
+                )
+                if cc_map:
+                    hc_rows = []
+                    for ckey_, cval_ in cc_map.items():
+                        parts_ = ckey_.rsplit("|", 1)
+                        cq_ = parts_[0] if len(parts_) == 2 else ckey_
+                        cond_ = parts_[1] if len(parts_) == 2 else "Raw"
+                        comp_v = float(cval_.get("comp", 0.0))
+                        hc_rows.append(
+                            {
+                                "Card Query": cq_,
+                                "Grade": cond_,
+                                "30d Median ($)": round(comp_v, 2),
+                                "Max All-In (15% Off)": round(comp_v * 0.85, 2),
+                                "Comps (#)": int(cval_.get("cnt", 0)),
+                                "Date Cached": cval_.get("date", ""),
+                            }
+                        )
+                    df_hc = pd.DataFrame(hc_rows).sort_values(["Date Cached", "30d Median ($)"], ascending=[False, False])
+                    hc_filter = st.text_input("Filter Cached Cards", placeholder="e.g. Bijan, PSA 10, Prizm...", key="hc_filter_txt")
+                    if hc_filter.strip():
+                        df_hc = df_hc[df_hc["Card Query"].str.contains(hc_filter.strip(), case=False, na=False) | df_hc["Grade"].str.contains(hc_filter.strip(), case=False, na=False)]
+                    st.dataframe(
+                        df_hc,
+                        width="stretch",
+                        hide_index=True,
+                        column_config={
+                            "30d Median ($)": st.column_config.NumberColumn("30d Median", format="$%.2f"),
+                            "Max All-In (15% Off)": st.column_config.NumberColumn("Max All-In (15% Off)", format="$%.2f"),
+                        },
+                    )
+                else:
+                    st.info("Cache is currently empty — cards will populate on the next hunter run.")
     else:
         st.caption(
             "Add up to 8 watchlist cards below with their own Active toggle and filters, then click Search to pull live eBay listings (0 CompSniper tokens). "
