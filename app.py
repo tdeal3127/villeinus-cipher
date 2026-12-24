@@ -2660,6 +2660,7 @@ if heist_cache_open:
                     hc_allin_min = st.number_input("Min Max All-In ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, key="hc_allin_min")
                 with hr4:
                     hc_allin_max = st.number_input("Max All-In Cap ($)", min_value=0.0, max_value=10000.0, value=0.0, step=5.0, help="0 = no upper limit", key="hc_allin_max")
+                hc_only_matched = st.checkbox("Only items with a match (hide 'Never')", value=False, key="hc_only_matched")
 
             if hc_filter.strip():
                 df_hc = df_hc[df_hc["Card Query"].str.contains(hc_filter.strip(), case=False, na=False)]
@@ -2678,6 +2679,8 @@ if heist_cache_open:
                 df_hc = df_hc[df_hc["Max All-In (15% Off)"] >= float(hc_allin_min)]
             if hc_allin_max > 0:
                 df_hc = df_hc[df_hc["Max All-In (15% Off)"] <= float(hc_allin_max)]
+            if hc_only_matched:
+                df_hc = df_hc[df_hc["Last Match"] != "Never"]
 
             st.caption(f"Showing **{len(df_hc)}** of **{len(hc_rows)}** cached cards")
             st.dataframe(
