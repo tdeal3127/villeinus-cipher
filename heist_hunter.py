@@ -104,6 +104,12 @@ def load_secret(name: str) -> str:
     return ""
 
 
+def is_specific_query(comp_q: str) -> bool:
+    """Ensure the query has at least 4 words plus a card #, /#, parallel, or auto (ignoring grade numbers like PSA 10)."""
+    no_grade = GRADE_NOISE_RE.sub(" ", comp_q or "")
+    return len(comp_q.split()) >= 4 and bool(SPECIFICITY_RE.search(no_grade))
+
+
 def load_state() -> dict:
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     if STATE_FILE.exists():
@@ -117,7 +123,7 @@ def load_state() -> dict:
             raw_cc = data.get("comp_cache") or {}
             data["comp_cache"] = {
                 k: v for k, v in raw_cc.items()
-                if len(k.rsplit("|", 1)[0].split()) >= 4 and SPECIFICITY_RE.search(k.rsplit("|", 1)[0])
+                if is_specific_query(k.rsplit("|", 1)[0])
             }
             data.setdefault("alerted", {})
             return data
@@ -242,7 +248,7 @@ def fetch_ebay_candidates(token: str, query: str, ask_min: float, ask_max: float
         if cond == "Other Slab":
             continue
         comp_q = clean_title_for_comp(title, cond)
-        if len(comp_q.split()) < 4 or not SPECIFICITY_RE.search(comp_q):
+        if not is_specific_query(comp_q):
             continue
         out.append(
             {
