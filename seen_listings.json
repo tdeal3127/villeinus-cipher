@@ -1,0 +1,3314 @@
+{
+  "date": "2026-12-26",
+  "comps_today": 48,
+  "seen_ids": [
+    "v1|820462271500|0",
+    "v1|307327461168|0",
+    "v1|307327461171|0",
+    "v1|801025111353|0",
+    "v1|801024081690|0",
+    "v1|900159220994|0",
+    "v1|287790150052|0",
+    "v1|366871481866|0",
+    "v1|227654598365|0",
+    "v1|880192908738|0",
+    "v1|860217127300|0",
+    "v1|801021184186|0",
+    "v1|117564013393|0",
+    "v1|117563762663|0",
+    "v1|940157738076|0",
+    "v1|860220148746|0",
+    "v1|287791408552|0",
+    "v1|880195467185|0",
+    "v1|880195462320|0",
+    "v1|820458224743|0",
+    "v1|147722653974|0",
+    "v1|920240993429|0",
+    "v1|227656208743|0",
+    "v1|801028207849|0",
+    "v1|860222361877|0",
+    "v1|198854797459|0",
+    "v1|117564710678|0",
+    "v1|940159520571|0",
+    "v1|128240427291|0",
+    "v1|117564745031|0",
+    "v1|960296434066|0",
+    "v1|801019541450|0",
+    "v1|900161245985|0",
+    "v1|287791866076|0",
+    "v1|128238997695|0",
+    "v1|801019474719|0",
+    "v1|801028969293|0",
+    "v1|327496109603|0",
+    "v1|860163171677|0",
+    "v1|880196460284|0",
+    "v1|117565014090|0",
+    "v1|920150447951|0",
+    "v1|407425990117|0",
+    "v1|366873968972|0",
+    "v1|257848264994|0",
+    "v1|801030911854|0",
+    "v1|327502443229|0",
+    "v1|336938233733|0",
+    "v1|860224734688|0",
+    "v1|206763102379|0",
+    "v1|407425913056|0",
+    "v1|407426297827|0",
+    "v1|920241644725|0",
+    "v1|336938487560|0",
+    "v1|407425917970|0",
+    "v1|801030660283|0",
+    "v1|801031949422|0",
+    "v1|407425886503|0",
+    "v1|920242510200|0",
+    "v1|840212711523|0",
+    "v1|940154976468|0",
+    "v1|840211055418|0",
+    "v1|860225063328|0",
+    "v1|137999500533|0",
+    "v1|137999620556|0",
+    "v1|407427010350|0",
+    "v1|327495755523|0",
+    "v1|920245075651|0",
+    "v1|198862437579|0",
+    "v1|147708267520|0",
+    "v1|840105084113|0",
+    "v1|147725259491|0",
+    "v1|880166349006|0",
+    "v1|336884134179|0",
+    "v1|257894883141|0",
+    "v1|920245929558|0",
+    "v1|237145953919|0",
+    "v1|206764330945|0",
+    "v1|147725322691|0",
+    "v1|840023428817|0",
+    "v1|257895034981|0",
+    "v1|287794241964|0",
+    "v1|801033627868|0",
+    "v1|257895426308|0",
+    "v1|920247038123|0",
+    "v1|227658407073|0",
+    "v1|820455154249|0",
+    "v1|336939272660|0",
+    "v1|336939229418|0",
+    "v1|820454832520|0",
+    "v1|336939662494|0",
+    "v1|287794242327|0",
+    "v1|237235480794|0",
+    "v1|820469092062|0",
+    "v1|960303643323|0",
+    "v1|820451537953|0",
+    "v1|820464770580|0",
+    "v1|336939815461|0",
+    "v1|377687950587|0",
+    "v1|117565013156|0",
+    "v1|138003384041|0",
+    "v1|880200874950|0",
+    "v1|920248797518|0",
+    "v1|206765959470|0",
+    "v1|366878112476|0",
+    "v1|920036924952|0",
+    "v1|117567101552|0",
+    "v1|860186322908|0",
+    "v1|188956209272|0",
+    "v1|227659436217|0",
+    "v1|257874658706|0",
+    "v1|398375327683|0",
+    "v1|860229243880|0",
+    "v1|168923960549|0",
+    "v1|307167723699|0",
+    "v1|336940711039|0",
+    "v1|366878457114|0",
+    "v1|820474653885|0",
+    "v1|900167695808|0",
+    "v1|227660221490|0",
+    "v1|206767061052|0",
+    "v1|820460322507|0",
+    "v1|801038614897|0",
+    "v1|801038603586|0",
+    "v1|147721881986|0",
+    "v1|820476029514|0",
+    "v1|860230539815|0",
+    "v1|920234259667|0",
+    "v1|920250174945|0",
+    "v1|206767357586|0",
+    "v1|801016047124|0",
+    "v1|307333580380|0",
+    "v1|168925246253|0",
+    "v1|237210658833|0",
+    "v1|287797110643|0",
+    "v1|920251505789|0",
+    "v1|336918863297|0",
+    "v1|287797314356|0",
+    "v1|801039661385|0",
+    "v1|366835570379|0",
+    "v1|801039221907|0",
+    "v1|267871974348|0",
+    "v1|366835561206|0",
+    "v1|117371946569|0",
+    "v1|327505951850|0",
+    "v1|377659456109|0",
+    "v1|188783246633|0",
+    "v1|198866938140|0",
+    "v1|257897639958|0",
+    "v1|206475476391|0",
+    "v1|880204458927|0",
+    "v1|407432161727|0",
+    "v1|168925631911|0",
+    "v1|920253259976|0",
+    "v1|880204801449|0",
+    "v1|940167972520|0",
+    "v1|206768424967|0",
+    "v1|900170097149|0",
+    "v1|820478752472|0",
+    "v1|960309274432|0",
+    "v1|336942166654|0",
+    "v1|840220728786|0",
+    "v1|920251521132|0",
+    "v1|801042215815|0",
+    "v1|168927022689|0",
+    "v1|336938982327|0",
+    "v1|860232879796|0",
+    "v1|820481280129|0",
+    "v1|168927100093|0",
+    "v1|227662068252|0",
+    "v1|940168781915|0",
+    "v1|206768547391|0",
+    "v1|206770060445|0",
+    "v1|117569377105|0",
+    "v1|840221396038|0",
+    "v1|287501421119|0",
+    "v1|206770205102|0",
+    "v1|407433811502|0",
+    "v1|407087150425|0",
+    "v1|920256341789|0",
+    "v1|880125079222|0",
+    "v1|287383189587|0",
+    "v1|287799186830|0",
+    "v1|198869308026|0",
+    "v1|236864669509|0",
+    "v1|860236048556|0",
+    "v1|117569838217|0",
+    "v1|407435215233|0",
+    "v1|138010063332|0",
+    "v1|407434641766|0",
+    "v1|801046029113|0",
+    "v1|117569476352|0",
+    "v1|287798980414|0",
+    "v1|801046296305|0",
+    "v1|860230528663|0",
+    "v1|117570051261|0",
+    "v1|407435169740|0",
+    "v1|227659362518|0",
+    "v1|147730669629|0",
+    "v1|138010234873|0",
+    "v1|960304558869|0",
+    "v1|407435821733|0",
+    "v1|407435820701|0",
+    "v1|358399112740|0",
+    "v1|960316566826|0",
+    "v1|168929643869|0",
+    "v1|880209702214|0",
+    "v1|206772117637|0",
+    "v1|198871287848|0",
+    "v1|820486524344|0",
+    "v1|920259933619|0",
+    "v1|287800731034|0",
+    "v1|377736853909|0",
+    "v1|307337467201|0",
+    "v1|860237299926|0",
+    "v1|960317365818|0",
+    "v1|287800676334|0",
+    "v1|287800863721|0",
+    "v1|880209624588|0",
+    "v1|307337660694|0",
+    "v1|920260576033|0",
+    "v1|287800934515|0",
+    "v1|237247028243|0",
+    "v1|168930529219|0",
+    "v1|227664657237|0",
+    "v1|880211271194|0",
+    "v1|336938980302|0",
+    "v1|377737285344|0",
+    "v1|900173860131|0",
+    "v1|336938973171|0",
+    "v1|128253839682|0",
+    "v1|198871786551|0",
+    "v1|336938970418|0",
+    "v1|366886194347|0",
+    "v1|960319335907|0",
+    "v1|336938968592|0",
+    "v1|860239071590|0",
+    "v1|860237857944|0",
+    "v1|237252452417|0",
+    "v1|801050060542|0",
+    "v1|128254808823|0",
+    "v1|336945007900|0",
+    "v1|237253403648|0",
+    "v1|267874684325|0",
+    "v1|168932106429|0",
+    "v1|147732715551|0",
+    "v1|801052011310|0",
+    "v1|377740297086|0",
+    "v1|880213761733|0",
+    "v1|287802855205|0",
+    "v1|336946475524|0",
+    "v1|138014343085|0",
+    "v1|366888464272|0",
+    "v1|237254880965|0",
+    "v1|801054609987|0",
+    "v1|128255709865|0",
+    "v1|147733950661|0",
+    "v1|900176265445|0",
+    "v1|801055039592|0",
+    "v1|117572853683|0",
+    "v1|377743124338|0",
+    "v1|327513619577|0",
+    "v1|820495313260|0",
+    "v1|237256335052|0",
+    "v1|168934668656|0",
+    "v1|138015170866|0",
+    "v1|900127202262|0",
+    "v1|860244825395|0",
+    "v1|860244530915|0",
+    "v1|336948152996|0",
+    "v1|237258049820|0",
+    "v1|840232254482|0",
+    "v1|206778009809|0",
+    "v1|801044109781|0",
+    "v1|377745982416|0",
+    "v1|128258817814|0",
+    "v1|117574203371|0",
+    "v1|287805866732|0",
+    "v1|168937007395|0",
+    "v1|336949543454|0",
+    "v1|840233055614|0",
+    "v1|377746470039|0",
+    "v1|960330697561|0",
+    "v1|407444204590|0",
+    "v1|801061271372|0",
+    "v1|801058758335|0",
+    "v1|206779771890|0",
+    "v1|407444391215|0",
+    "v1|820502121597|0",
+    "v1|336943943053|0",
+    "v1|880221127998|0",
+    "v1|307344061288|0",
+    "v1|227669434540|0",
+    "v1|900182734701|0",
+    "v1|920274499708|0",
+    "v1|880221170815|0",
+    "v1|900183202138|0",
+    "v1|227669677432|0",
+    "v1|960332500038|0",
+    "v1|327517009160|0",
+    "v1|257906742751|0",
+    "v1|168938679605|0",
+    "v1|336952107638|0",
+    "v1|940182830839|0",
+    "v1|117575827328|0",
+    "v1|257901105705|0",
+    "v1|168939592621|0",
+    "v1|940182820056|0",
+    "v1|900184916479|0",
+    "v1|267874556920|0",
+    "v1|940183453138|0",
+    "v1|336952535698|0",
+    "v1|237262795987|0",
+    "v1|237263043427|0",
+    "v1|377751584910|0",
+    "v1|327518606973|0",
+    "v1|880224436603|0",
+    "v1|128262315262|0",
+    "v1|336953724295|0",
+    "v1|206783551336|0",
+    "v1|307346830521|0",
+    "v1|820507899343|0",
+    "v1|117577529705|0",
+    "v1|336954524474|0",
+    "v1|820048107461|0",
+    "v1|227672489986|0",
+    "v1|880227258356|0",
+    "v1|407449369480|0",
+    "v1|840241061516|0",
+    "v1|227672776472|0",
+    "v1|168942979057|0",
+    "v1|840242390614|0",
+    "v1|880228518726|0",
+    "v1|860256502699|0",
+    "v1|366899608592|0",
+    "v1|198886294512|0",
+    "v1|287812515559|0",
+    "v1|227672416199|0",
+    "v1|880229552229|0",
+    "v1|147740691896|0",
+    "v1|920283760505|0",
+    "v1|900191097816|0",
+    "v1|237270245522|0",
+    "v1|336956813823|0",
+    "v1|920286510427|0",
+    "v1|820517427924|0",
+    "v1|237270744058|0",
+    "v1|138027201449|0",
+    "v1|377759544936|0",
+    "v1|307344292486|0",
+    "v1|237271362879|0",
+    "v1|860260845965|0",
+    "v1|257913702016|0",
+    "v1|168945599586|0",
+    "v1|336959483147|0",
+    "v1|237272282310|0",
+    "v1|287815254298|0",
+    "v1|940192003755|0",
+    "v1|801079104438|0",
+    "v1|128267142129|0",
+    "v1|407453618247|0",
+    "v1|227676201526|0",
+    "v1|237272454315|0",
+    "v1|940191982145|0",
+    "v1|227676223405|0",
+    "v1|257908217742|0",
+    "v1|336958506445|0",
+    "v1|336959116761|0",
+    "v1|287815209168|0",
+    "v1|287815192405|0",
+    "v1|257913981167|0",
+    "v1|407454755764|0",
+    "v1|117580530764|0",
+    "v1|227676213711|0",
+    "v1|366895863534|0",
+    "v1|407453312966|0",
+    "v1|257913977519|0",
+    "v1|407454751630|0",
+    "v1|407454470541|0",
+    "v1|227676194535|0",
+    "v1|801065750638|0",
+    "v1|117579854989|0",
+    "v1|307350782513|0",
+    "v1|227676192687|0",
+    "v1|227676192057|0",
+    "v1|307343691213|0",
+    "v1|366902533936|0",
+    "v1|227676191589|0",
+    "v1|377756557125|0",
+    "v1|336958181162|0",
+    "v1|257913596600|0",
+    "v1|267881242944|0",
+    "v1|227676077922|0",
+    "v1|128249492943|0",
+    "v1|237270767413|0",
+    "v1|801077224216|0",
+    "v1|227676006518|0",
+    "v1|168945599541|0",
+    "v1|257912949941|0",
+    "v1|801077218363|0",
+    "v1|940190277351|0",
+    "v1|377762663100|0",
+    "v1|227676580805|0",
+    "v1|801080394699|0",
+    "v1|287815562060|0",
+    "v1|940190926319|0",
+    "v1|336960238085|0",
+    "v1|237273465612|0",
+    "v1|840247820559|0",
+    "v1|820521424699|0",
+    "v1|147738804548|0",
+    "v1|366903284680|0",
+    "v1|336960216024|0",
+    "v1|801079450940|0",
+    "v1|198889946756|0",
+    "v1|257912818743|0",
+    "v1|336960485826|0",
+    "v1|237274402427|0",
+    "v1|880234419243|0",
+    "v1|237274242094|0",
+    "v1|820518743705|0",
+    "v1|237273921661|0",
+    "v1|336959799353|0",
+    "v1|227677298822|0",
+    "v1|880234419281|0",
+    "v1|168947486766|0",
+    "v1|336958361377|0",
+    "v1|198890708194|0",
+    "v1|407454946983|0",
+    "v1|227677248152|0",
+    "v1|327525429219|0",
+    "v1|287815959643|0",
+    "v1|227677829154|0",
+    "v1|168947354042|0",
+    "v1|128269825524|0",
+    "v1|327525946924|0",
+    "v1|336961049328|0",
+    "v1|920292518021|0",
+    "v1|227677140662|0",
+    "v1|407456559754|0",
+    "v1|227677043745|0",
+    "v1|117580692319|0",
+    "v1|940194200852|0",
+    "v1|227677004095|0",
+    "v1|840249617650|0",
+    "v1|257912650064|0",
+    "v1|860262498900|0",
+    "v1|840249573799|0",
+    "v1|860265484305|0",
+    "v1|227677244811|0",
+    "v1|206791194369|0",
+    "v1|820526046094|0",
+    "v1|960351615927|0",
+    "v1|880236387662|0",
+    "v1|880236486873|0",
+    "v1|257912650078|0",
+    "v1|880236087141|0",
+    "v1|147744298084|0",
+    "v1|840250344936|0",
+    "v1|801083713299|0",
+    "v1|257912645063|0",
+    "v1|960351132733|0",
+    "v1|128265465691|0",
+    "v1|880236309676|0",
+    "v1|920293078768|0",
+    "v1|257912645071|0",
+    "v1|920294296844|0",
+    "v1|366905551430|0",
+    "v1|336962329868|0",
+    "v1|267882761407|0",
+    "v1|206791845469|0",
+    "v1|920294129261|0",
+    "v1|366905536067|0",
+    "v1|307353388106|0",
+    "v1|960350333176|0",
+    "v1|407457201088|0",
+    "v1|880236948246|0",
+    "v1|900198437516|0",
+    "v1|307353388167|0",
+    "v1|820524267585|0",
+    "v1|336957590934|0",
+    "v1|880236939776|0",
+    "v1|147745024952|0",
+    "v1|237276911389|0",
+    "v1|801085795413|0",
+    "v1|307350771694|0",
+    "v1|900199593958|0",
+    "v1|860267191056|0",
+    "v1|287818250455|0",
+    "v1|327526570188|0",
+    "v1|168949944006|0",
+    "v1|920295129149|0",
+    "v1|147744931843|0",
+    "v1|128271215553|0",
+    "v1|168947353989|0",
+    "v1|366906120267|0",
+    "v1|880237616423|0",
+    "v1|336958448546|0"
+  ],
+  "comp_cache": {
+    "myles garrett 2026 chrome 71 image variation iv sp la|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-10"
+    },
+    "2025 select javonte williams 97 zebra case hit|Raw": {
+      "comp": 40.0,
+      "cnt": 22,
+      "date": "2026-12-10"
+    },
+    "trevor lawrence 2024 donruss bomb squad 22 psa 10|PSA 10": {
+      "comp": 73.5,
+      "cnt": 4,
+      "date": "2026-12-10"
+    },
+    "2022 prizm josh jacobs white sparkle ssp 170 packer|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-10"
+    },
+    "score 2022 top 100 players mac jones 85 case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-10"
+    },
+    "2020 mosaic jordan love reactive blue 264 debut psa 10|PSA 10": {
+      "comp": 50.0,
+      "cnt": 5,
+      "date": "2026-12-10"
+    },
+    "ian book 2021 certified 127 mirror gold fotl- /15 psa|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-10"
+    },
+    "2024 mosaic tessellation zamir white case hit /15|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-10"
+    },
+    "michael penix debut red psa 10 2024 mosaic|PSA 10": {
+      "comp": 87.49,
+      "cnt": 2,
+      "date": "2026-12-10"
+    },
+    "2021 donruss 1 tom brady psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-10"
+    },
+    "2022 donruss elite cooper kupp blue parallel /10 la bgs|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-10"
+    },
+    "mosaic 2023 stroud debut nd-3 psa 10 87400092|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2016 select deshaun watson 2017 draft xrc silver prizm 3|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2024 mosaic bo nix debut 271 green prizm bgs 9|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2018 encased kyle lauletta rns-kl sapphire /25 bgs 9 auto|BGS 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2023 prizm khalil shakir silver prizm auto 33 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2026 now fernando mendoza fmen bgs 9 5 draft|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2025 instant 105 jaxson dart bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "drew bledsoe /99 auto 2024 national treasures sigs-dbe|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "2024 mosaic debut drake maye 273 mosaic prizm bgs 9|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2026 holiday ladd mcconkey 132 autographs hard signed auto|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "2026 chrome trey hendrickson case hit sp cracked shattered glass|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "2023 instant draft night /1129 hendon hooker bgs 10 pristine|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "cam coleman auto 2025 leaf metal state pride d /20|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2026 bo jackson battle arena update kittlekorn george kittle chill-117|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2023 prestige drip jalen carter 26 case hit ssp|Raw": {
+      "comp": 25.99,
+      "cnt": 5,
+      "date": "2026-12-11"
+    },
+    "2025 select ollie gordon ii auto mem prizm rsmp-ogn /249|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "2025 camo sp/99 sport anime josh allen refractor cv6|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "/1 white ssp 2026 wild comix ceedee lamb america|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "chrome byron young 181 lightboard logo sp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2024 prestige heroes 15 will levis 75 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "/1 case hit black gold derrick henry 2026 wild|Raw": {
+      "comp": 20.99,
+      "cnt": 2,
+      "date": "2026-12-11"
+    },
+    "2020 score draft nfl11 tee higgins pop 2 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2026 chrome eli stowers fdi molten mercury /11 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "/1 case hit christmas green tyler shough 2025 wild holiday|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2022 mosaic kenny pickett debut reactive orange prizm 270 psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-11"
+    },
+    "2020 mosaic joe burrow debut psa 9 no 261|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2025 score 23 amon-ra st brown top 100 foil case|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2023 mosaic debut jordan addison nd-14 pink camo prizm psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2024 instant 112 jayden daniels psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "fernando mendoza bgs 9 5 2026 now draft night fmen|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2025 instant draft night shedeur sanders /6285 nfldn-7 psa 10|PSA 10": {
+      "comp": 21.75,
+      "cnt": 2,
+      "date": "2026-12-11"
+    },
+    "2020 mosaic debut joe burrow 261 psa 9|PSA 9": {
+      "comp": 24.99,
+      "cnt": 17,
+      "date": "2026-12-11"
+    },
+    "2025 instant studio rookies matthew golden sr-21 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-11"
+    },
+    "2023 mosaic stroud debut nd-3 psa 10|PSA 10": {
+      "comp": 20.75,
+      "cnt": 16,
+      "date": "2026-12-12"
+    },
+    "pinnacle zenith curtis martin rising 2 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "mosaic 2021 micah parsons 257 debut reactive orange prizm bgs|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2025 luminance year one signatures 49 abdul carter bgs 9/auto|BGS 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "najee harris 2021 encased autograph bgs 9 /10 auto /35|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "signed jim otto art oakland auto autographed 5x4 75|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2021 encased notable signatures davis mills gold auto /25 bgs|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2023 instant draft night /3659 bryce young bgs 10 pristine|BGS 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-12"
+    },
+    "2026 chrome rva-jca josh cameron auto refractor /499|Raw": {
+      "comp": 15.0,
+      "cnt": 4,
+      "date": "2026-12-12"
+    },
+    "aqua sparkle sp josh allen 73 heritage 2026|Raw": {
+      "comp": 13.5,
+      "cnt": 9,
+      "date": "2026-12-12"
+    },
+    "2021 immaculate kellen mond patch auto rpa /99 ppa-km bgs|BGS 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2017 super bowl radio row experience dan patrick show auto|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "zach wilson 2021 leaf lf-03 sp /25|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2025 signature class draft dreams josh allen holo ssp dd-12|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-12"
+    },
+    "2026 flagship riley leonard nflsa-rl stars gold auto /50|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2026 london games sam darnold mojo sp /59|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "dalton hilliard /15 white geometric ssp 2024 chrome 137|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "collectors xt bang drake maye sp 99 fractor|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2024 prizm zay flowers true red retail ssp case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2022 mosaic debut george pickens 282 blue sparkle prizm psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "jeffrey simmons 2026 chrome team camo ssp 289|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2025 mosaic kaleb johnson micro mosaic 4 ssp case hit|Raw": {
+      "comp": 39.99,
+      "cnt": 7,
+      "date": "2026-12-12"
+    },
+    "mosaic 2020 justin herbert debut camo pink prizm 263 psa|PSA 10": {
+      "comp": 45.0,
+      "cnt": 3,
+      "date": "2026-12-12"
+    },
+    "2023 mosaic jahmyr gibbs nd-10 debut camo pink psa 9|PSA 9": {
+      "comp": 45.5,
+      "cnt": 4,
+      "date": "2026-12-12"
+    },
+    "2025 score myles garrett top 100 case hit 5|Raw": {
+      "comp": 10.0,
+      "cnt": 7,
+      "date": "2026-12-12"
+    },
+    "2023 select james conner 302 field level red prizm /25|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "prizm 2024 rookies jayden daniels 347 base psa 9|PSA 9": {
+      "comp": 16.75,
+      "cnt": 16,
+      "date": "2026-12-12"
+    },
+    "2020 encased endorsements cam akers re-ca sapphire auto /50 bgs|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2025 draft night- shedeur sanders 5th round 144 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2020 mosaic joe burrow debut 261 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-12"
+    },
+    "2021 mosaic trevor lawrence debut 241 psa 10|PSA 10": {
+      "comp": 39.99,
+      "cnt": 21,
+      "date": "2026-12-13"
+    },
+    "bo nix 2024 mosaic 271 debut psa 9|PSA 9": {
+      "comp": 20.0,
+      "cnt": 9,
+      "date": "2026-12-13"
+    },
+    "alvin kamara 2017 prestige passport 11 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2020 legacy hill futures double patch auto /299 bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2025 instant 371 drake maye psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2025 instant draft night travis hunter nfldn-2 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2020 chronicles momentum rookies antonio gibson 17 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2025 instant studio rookies autographs tyler warren auto /99|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2025 instant draft night /5681 ashton jeanty bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2024 photogenic josh downs 87 silver autographs /49 bgs 9|BGS 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2024 inception keon coleman auto ra-kc green /150|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-13"
+    },
+    "2026 chrome trevor lawrence shadow etch sp se-8 case hit|Raw": {
+      "comp": 34.5,
+      "cnt": 26,
+      "date": "2026-12-13"
+    },
+    "2020 prizm kenyan drake 267 auto bgs 10 bas 00017983405|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "graham harrell auto favre nelson sp rcs rodgers 38 ct|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2026 chrome kendrick law 332 neon burst refractor sp|Raw": {
+      "comp": 2.02,
+      "cnt": 3,
+      "date": "2026-12-13"
+    },
+    "chrome 2026 trevor lawrence se-8 ssp shadow etch case hit|Raw": {
+      "comp": 33.0,
+      "cnt": 27,
+      "date": "2026-12-13"
+    },
+    "2026 donruss 182-chris johnson-base holo auto /75 -clean sharp-see pics|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "heritage legends walter payton 148 sp|Raw": {
+      "comp": 75.0,
+      "cnt": 9,
+      "date": "2026-12-13"
+    },
+    "christian mccaffrey 2025 prizm 156 press proof prizm ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2026 chrome eli stowers gold etch case hit /50 ssp|Raw": {
+      "comp": 14.0,
+      "cnt": 2,
+      "date": "2026-12-13"
+    },
+    "jj mccarthy resurgent snow globe 16 ssp case hit 2025|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-13"
+    },
+    "2020 mosaic jalen hurts debut camo pink prizm 265 psa|PSA 10": {
+      "comp": 44.99,
+      "cnt": 7,
+      "date": "2026-12-13"
+    },
+    "2022 mosaic christian kirk 209 honeycomb prizm ssp case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2024 mosaic debut michael penix jr 274 camo pink psa|PSA 10": {
+      "comp": 46.0,
+      "cnt": 2,
+      "date": "2026-12-13"
+    },
+    "2020 select premier level joe burrow 146 base psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-13"
+    },
+    "2025 case hit ssp anthony munoz extraterrestrial holo parallel 162|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2023 score drake london signatures 37 autograph psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2025 instant draft night travis hunter bgs 9 5 0y8e|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "2018 stickers cooper kupp 399 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "bo nix 2024 mosaic debut 271 psa 9|PSA 9": {
+      "comp": 18.75,
+      "cnt": 8,
+      "date": "2026-12-13"
+    },
+    "2024 mosaic debut marvin harrison jr bgs 9 5 0q3|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-13"
+    },
+    "psa 9 2024 mosaic drake maye debut reactive blue mosaic|PSA 9": {
+      "comp": 33.0,
+      "cnt": 2,
+      "date": "2026-12-14"
+    },
+    "2026 now draft night tsim ty simpson bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2020 instant joe burrow 23 /1742 beckett bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2026 flagship patrick mahomes ii stars pink crackle psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2026 now draft makai lemon mlem bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "donruss 2021 rated jaelan phillips 336 auto bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "2019 limited jarrett stidham rpa /149 auto 162|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2022 mosaic red mosaic jahan dotson debut 280 bgs 9|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2020 mosaic tua tagovailoa debut reactive green 262 bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2023 obsidian tank dell 223 electric etch green patch auto|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2025 instant zack baun 328 lightning sp /5|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "randy moss 98 rookies and stars bgs 9 w/10 centering|BGS 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "chrome robert henry jr rra-rhj black lava auto /10|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2022 select ssp white prizm bailey zappe /35 10|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2024 phoenix aidan hutchinson silver auto /199|Raw": {
+      "comp": 48.75,
+      "cnt": 4,
+      "date": "2026-12-14"
+    },
+    "2023 instant christian mccaffrey super bowl debut /199 sp 218|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "baker mayfield 2026 billboard materials bm-29 case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "2022 prestige drip trevor lawrence case hit nd-27|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "matthew stafford 2026 4000 yard club sp mvp season 4yc-1|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2026 flagship jonathan taylor /25 stars nfls-10 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "xavier worthy 184 honeycomb prizm 2025 mosaic case hit|Raw": {
+      "comp": 20.74,
+      "cnt": 4,
+      "date": "2026-12-14"
+    },
+    "2024 contenders optic ticket auto frank gore jr 154 psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2020 select field level tie dye prizm laviska shenault /25|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2025 mosaic jonathan taylor honeycomb case hit prizm 235|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "2020 mosaic joe burrow 261 debut psa 10 gem mt|PSA 10": {
+      "comp": 44.99,
+      "cnt": 4,
+      "date": "2026-12-14"
+    },
+    "2020 mosaic justin jefferson 270 debut green mosaic psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "2023 mosaic debut cj stroud silver nd3 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "anthony richardson 2023 prizm 343 graded psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-14"
+    },
+    "bowman chrome brett hundley auto gold rcra-bh /75 bgs 9|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2022 mosaic debut ahmad gardner 289 camo pink mosaic prizm|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "2018 lamar jackson 309 canvas psa 9|PSA 9": {
+      "comp": 43.0,
+      "cnt": 4,
+      "date": "2026-12-14"
+    },
+    "2021 prizm draft picks odell beckham jr 61 lsu bgs|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-14"
+    },
+    "jalen hurts 2020 mosaic 222 psa 10 orange prizm eagl|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2023 mosaic debut anthony richardson silver prizm nd-5 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2026 now draft fernando mendoza fmen bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2024 mosaic jayden daniels debut 272 bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2023 mosaic debut nd5 anthony richardson debut-camo red psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2019 encased endorsements /50 noah fant bgs 9 5 auto|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2022 donruss rated zamir white 334 bas bgs autograph 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2017 national treasures juju smith-schuster rpa auto /25 322|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "caleb williams bgs 9 5 2024 now draft /24667 d-1|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "certified 2021 dk metcalf 2021-10 bgs 10 pristine|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2025 select mason taylor jumbo signature swatches auto patch /249|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2026 flagship fernando mendoza blue white walmart exclusive sp|Raw": {
+      "comp": 24.34,
+      "cnt": 63,
+      "date": "2026-12-15"
+    },
+    "2021 absolute jaylen waddle 106 auto bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2025 silhoutte nra-ccs chris chambers relic rpa auto jersey /99|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-15"
+    },
+    "2026 holiday holiday back variation sp 8 caleb williams|Raw": {
+      "comp": 2.08,
+      "cnt": 66,
+      "date": "2026-12-15"
+    },
+    "/1 rainbow ssp wild 7 studs jared goff|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2025 chrome jared goff ba-jgo teal refractor auto /299|Raw": {
+      "comp": 78.0,
+      "cnt": 4,
+      "date": "2026-12-15"
+    },
+    "2025 tyler shough star cast sp sc-3 insert signature class|Raw": {
+      "comp": 19.99,
+      "cnt": 3,
+      "date": "2026-12-15"
+    },
+    "2026 holiday trevor lawrence snow days ssp#48|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2025 signature class matthew golden od-9 odyssey case hit|Raw": {
+      "comp": 23.99,
+      "cnt": 22,
+      "date": "2026-12-15"
+    },
+    "2026 chrome max klare 359 white raywave refractor 16 of|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2025 mosaic adam thielen 223 honeycomb prizm ssp case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2024 now psa 10 jayden daniels 6|PSA 10": {
+      "comp": 23.5,
+      "cnt": 16,
+      "date": "2026-12-15"
+    },
+    "/13 pink ssp 2024 donruss elite jawhar jordan|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2026 chrome dak prescott shadow etch se-5 ssp case hit|Raw": {
+      "comp": 39.0,
+      "cnt": 24,
+      "date": "2026-12-15"
+    },
+    "donruss optic trey benson 293 purple stars auto psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2022 mosaic drake london debut 275 genesis prizm ssp case|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2020 mosaic jordan love debut camo pink prizm 264 psa|PSA 10": {
+      "comp": 53.0,
+      "cnt": 6,
+      "date": "2026-12-15"
+    },
+    "2020 mosaic joe burrow debut 261 psa 9|PSA 9": {
+      "comp": 24.99,
+      "cnt": 19,
+      "date": "2026-12-15"
+    },
+    "2020 donruss rated autograph dobbins 311 bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "brock bowers 2024 mosaic debut silver prizm 286 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-15"
+    },
+    "2026 chrome luke altmyer rra-la refractor auto /499|Raw": {
+      "comp": 19.99,
+      "cnt": 4,
+      "date": "2026-12-15"
+    },
+    "2020 mosaic tua tagovailoa debut base 262 psa 10|PSA 10": {
+      "comp": 4.25,
+      "cnt": 2,
+      "date": "2026-12-16"
+    },
+    "2025 instant jaxson dart/cam skattebo 139 psa 9 /3199|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "bgs 9 5 2023 instant rps first anthony richardson /1911|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2026 chrome autograph isssue quinshon judkins brown /10 auto -32|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2019 obsidian dk metcalf electric etch orange /75 auto sgc|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2026 chrome jaxon smith-njigba image variation sea 266 sp|Raw": {
+      "comp": 52.5,
+      "cnt": 16,
+      "date": "2026-12-16"
+    },
+    "2026 flagship mark andrews 15 golden mirror image variation ssp|Raw": {
+      "comp": 29.99,
+      "cnt": 3,
+      "date": "2026-12-16"
+    },
+    "2025 donruss optic quinn ewers rated blue prizm auto /149|Raw": {
+      "comp": 12.52,
+      "cnt": 3,
+      "date": "2026-12-16"
+    },
+    "2026 chrome antonio williams neon pulse sp|Raw": {
+      "comp": 31.0,
+      "cnt": 3,
+      "date": "2026-12-16"
+    },
+    "2024 mosaic jj mccarthy kaleidoscope 17 prizm case hit ny|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2026 midnight breece hall auto /50 66|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-16"
+    },
+    "chrome 2026 chris bell shattered sp 362|Raw": {
+      "comp": 16.25,
+      "cnt": 4,
+      "date": "2026-12-16"
+    },
+    "2025 devin neal ssp /31 score-a-treat 40 webs prizm|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-16"
+    },
+    "2024 mosaic jaylen wright debut 280 honeycomb case hit ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2021 gold standard sam ehlinger auto /199 175|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2025 finest emeka egbuka purple refractor sp /200 uncommon 116|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "keenan allen 2021 donruss optic blue stars holo ssp 45|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2026 flagship cameron jordan 148 orange /25 sp|Raw": {
+      "comp": 8.5,
+      "cnt": 3,
+      "date": "2026-12-16"
+    },
+    "2026 wild matte metal graffiti national exclusive andre johnson /5|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-16"
+    },
+    "2020 mosaic joe burrow debut 261 psa 10|PSA 10": {
+      "comp": 45.0,
+      "cnt": 60,
+      "date": "2026-12-16"
+    },
+    "aj brown 2023 donruss orange status /11 ssp 236|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2020 mosaic chase claypool debut 278 green mosaic prizm psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2020 mosaic jordan love debut 264 psa 10|PSA 10": {
+      "comp": 52.5,
+      "cnt": 8,
+      "date": "2026-12-16"
+    },
+    "2023 mosaic debut bryce young orange mosaic /199 nd-2 psa|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "chrome 2026 ephesians prysock auto refractor rra-ep /499|Raw": {
+      "comp": 10.5,
+      "cnt": 8,
+      "date": "2026-12-16"
+    },
+    "2023 instant draft night bryce young dn1 /3659 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "todd peterson hand signed autograph auto league leader inscribed thegoal|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-16"
+    },
+    "2022 mosaic garrett wilson debut mosaic prizm 276 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-17"
+    },
+    "cj stroud 2023 mosaic nd3 debut red sparkle|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2024 prestige ladd mcconkey nps-lmy auto passport sig|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2026 chrome lightboard logo variation sp rashee rice 147|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2023 mosaic stroud reactive yellow debut nd-3 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2026 bowman timeless touch signatures puka nacua refractor auto tts-pn|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-17"
+    },
+    "2024 instant bo nix black white rookies /680 sp 1|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-17"
+    },
+    "2026 chrome 2018 saquon barkley 2018-2 ssp|Raw": {
+      "comp": 59.99,
+      "cnt": 25,
+      "date": "2026-12-17"
+    },
+    "2023 instant rps first michael wilson bgs 9 5 3hd|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2026 midnight auto jonah coleman 40|Raw": {
+      "comp": 47.5,
+      "cnt": 116,
+      "date": "2026-12-17"
+    },
+    "2026 heritage legend sp fred biletnikoff 25 oakland|Raw": {
+      "comp": 14.99,
+      "cnt": 3,
+      "date": "2026-12-17"
+    },
+    "2026 flagship reggie virgil 383 true image 383 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-17"
+    },
+    "benny snell jr diontae johnson 2019 national treasures dual auto|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2024 mosaic trey benson 360 genesis case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-17"
+    },
+    "2024 mosaic debut michael penix jr 274 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-18"
+    },
+    "2023 instant 162 christian mccaffrey psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-18"
+    },
+    "rhamondre stevenson 2021 prizm silver auto sealed 367 rb|Raw": {
+      "comp": 39.99,
+      "cnt": 2,
+      "date": "2026-12-18"
+    },
+    "wan dale robinson 2022 mosaic sparkle sp ny 330|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "jordan love 2020 select tri-color club level prizm /99 psa|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2019 contenders ink /199 gerald mccoy ni-gm auto 1cx3|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "roses travis kelce roses-12 insert sp|Raw": {
+      "comp": 27.0,
+      "cnt": 12,
+      "date": "2026-12-18"
+    },
+    "2021 select swatches mike gesicki ss-mge tie-dye prizm /25 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2018 james dual swatch auto gold /10 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2026 flagship joe alt nflsa-ja stars gold auto 50|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2026 chrome george kittle image variation sp 260 refractor|Raw": {
+      "comp": 47.5,
+      "cnt": 14,
+      "date": "2026-12-18"
+    },
+    "ssp team camo cade klubnik 2026 chrome 376|Raw": {
+      "comp": 47.5,
+      "cnt": 2,
+      "date": "2026-12-18"
+    },
+    "2022 prestige passport signatures velus jones jr auto 10lp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2026 heritage jaxon smith-njigba no helmet variation sp 278|Raw": {
+      "comp": 15.99,
+      "cnt": 7,
+      "date": "2026-12-18"
+    },
+    "woody marks 2026 chrome national convention -37 gold /50 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-18"
+    },
+    "2024 donruss mccarthy rated rookies throwback 2 psa 10|PSA 10": {
+      "comp": 24.13,
+      "cnt": 3,
+      "date": "2026-12-19"
+    },
+    "psa 9 2022 prizm deshaun watson 66 purple ice prizm|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2026 bowman chrome xavier worthy auto true purple /75|Raw": {
+      "comp": 22.75,
+      "cnt": 2,
+      "date": "2026-12-19"
+    },
+    "2026 stadium club bud clark /50 luxury suites sp 280|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2020 mosaic joe burrow debut reactive orange 261 psa 9|PSA 9": {
+      "comp": 47.5,
+      "cnt": 2,
+      "date": "2026-12-19"
+    },
+    "2020 prestige passport signatures jacob eason auto 0t02|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2022-23 instant brock purdy /1158 sp 174|Raw": {
+      "comp": 14.99,
+      "cnt": 3,
+      "date": "2026-12-19"
+    },
+    "2026 flagship gold leather refractor ssp gunner helm 255 /50|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2024 josh downs luminance autographed auto /50 kc|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2026 flagship london jameson williams 67 big ben sp /59|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2026 chrome cole payton black mojo 1991 retro /10 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2026 chrome eli stowers etch variations gold/50 case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2026 bowman chrome ja kobi lane auto green refractor /99|Raw": {
+      "comp": 38.5,
+      "cnt": 11,
+      "date": "2026-12-19"
+    },
+    "2026 flagship london jonathan greenard 239 big ben sp/59|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2025 select tariq woolen 115 premier level zebra prizm ssp|Raw": {
+      "comp": 15.5,
+      "cnt": 8,
+      "date": "2026-12-19"
+    },
+    "kirk cousins press pass fanfare auto signed on /199 sp|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-19"
+    },
+    "2026 flagship devonta smith 1000 yard club sp green /99|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-19"
+    },
+    "2025 chrome-justin herbert etch variation ssp-la 158|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-19"
+    },
+    "2024 zenith the shield prizm christian mccaffrey 22 case hit|Raw": {
+      "comp": 22.0,
+      "cnt": 2,
+      "date": "2026-12-19"
+    },
+    "2024 prizm calvin ridley white sparkle 280 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "jaxson dart 2025 instant 137 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "amon-ra st brown auto on 2021 chronicles playoff|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "2026 flagship jaxon smith-njigba 1991 jersey sp|Raw": {
+      "comp": 9.99,
+      "cnt": 17,
+      "date": "2026-12-20"
+    },
+    "2023 mosaic zay flowers debut orange mosaic prizm /199 psa|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "najee harris 2021 encased autograph /50 bgs 9 /10 auto|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "2017-18 instant access green /10 jaylen samuels ia-jy auto n1u|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "2024 sp national convention silver brock purdy 2 san fransisco|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "rich eisen signed auto 2026 allen ginter 295 network host|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "2019 national treasures collegiate jerry rice sp/99- legend|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "2024 select 138 christian watson premier zebra shock case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "bowman 2026 alec pierce paper autographs bpa-ap green /99 auto|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "2022 xr gold x-factor materials john metchie iii ssp /10|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-20"
+    },
+    "2021 select 110 nick chubb premier zebra die cut case|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-20"
+    },
+    "2021 mosaic- debut kyle pitts 250 reactive yellow mosaic prizm|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2020 mosaic debut prizm chase claypool 278 psa 9 ni4|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2023 instant rps first /1061 will levis bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2024 blake corum donruss rated green auto 322|Raw": {
+      "comp": 12.0,
+      "cnt": 10,
+      "date": "2026-12-21"
+    },
+    "2023 composite finest brett favre 185 blue refractor /199 psa|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "champions collection malik willis blue on auto jsa witness|Raw": {
+      "comp": 18.49,
+      "cnt": 4,
+      "date": "2026-12-21"
+    },
+    "bo nix pink refractor sp mosaic prizm debut|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2026 denzel boston true photo variation ssp 322|Raw": {
+      "comp": 51.0,
+      "cnt": 3,
+      "date": "2026-12-21"
+    },
+    "2020 instant draft night /4063 tua tagovailoa bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2019 prizm johnny unitas authentic handwriting patch auto 150 bgs|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "jacob rodriguez 2026 flagship foil 378 sp|Raw": {
+      "comp": 8.0,
+      "cnt": 6,
+      "date": "2026-12-21"
+    },
+    "2024 leaf metal frank gore jr /1 so money auto|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-21"
+    },
+    "2020 mosaic debut green prizm tua tagovailoa psa 9 2l4|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2023 illusions chase brown 23 auto bgs 10|BGS 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2026 chrome genesis smith /399 auto magenta rva-gs|Raw": {
+      "comp": 7.09,
+      "cnt": 3,
+      "date": "2026-12-22"
+    },
+    "2025 uno elite allen lazard wild foil parallel 108 sp|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2026 flagship nflsa-jcm jacory croskey-merritt orange stars auto /25|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2023 instant tommy devito /518 sp 53|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "wild 2024 shedeur sanders travis hunter rookieback 2 back /1|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2018 contenders roundup auto calvin ridley /25 bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2022 luminance 183 kyren williams auto /349 la|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2025 instant colston loveland rated retro /279 sp 4|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2024 mosaic dak prescott money prizm 25 ssp case hit|Raw": {
+      "comp": 40.98,
+      "cnt": 2,
+      "date": "2026-12-22"
+    },
+    "donruss 2024 the rookies blake corum auto /399 tr-29|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "antonio williams 2026 bowman chrome sapphire bcv-126 sp|Raw": {
+      "comp": 3.0,
+      "cnt": 11,
+      "date": "2026-12-22"
+    },
+    "2025 signature class-jayden daniels case hit draft dreams dd-11 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2024 after hours cj stroud no ah-11 case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-22"
+    },
+    "2019 select dwayne haskins 73 psa 10|PSA 10": {
+      "comp": 12.0,
+      "cnt": 5,
+      "date": "2026-12-23"
+    },
+    "2019-20 premium zion williamson psa 9 green prizm refractor sp|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "2025 instant spotlight riley leonard bgs 9 5 spot-21 /191|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "select 2025 arian smith auto mem neon blue pulsar prizm|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-23"
+    },
+    "2023 mosaic debut prizm cj stroud nd-3 psa 9 11pj|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "2023 instant draft night /3659 bryce young bgs 9 5|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "2026 kayshon boutte 1991 auto orange /25|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-23"
+    },
+    "2026 stadium club cam skattebo 80 green sp|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-23"
+    },
+    "2024 contenders ink /99 dwight stephenson ink-dsn auto hof 0s4|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "brock purdy 2026 vintage stock variation /99 sp|Raw": {
+      "comp": 45.25,
+      "cnt": 3,
+      "date": "2026-12-23"
+    },
+    "2026 heritage no name variation joe burrow 54 ssp|Raw": {
+      "comp": 18.25,
+      "cnt": 32,
+      "date": "2026-12-23"
+    },
+    "2022 mosaic treylon burks 279 honeycomb prizm ssp case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-23"
+    },
+    "2022 silver prizm skyy moore auto 331 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2019 playoff patrick mahomes ii 79 psa 9 graded base|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2023 instant /1332 cj stroud 119 bgs 9 5 0y8e|BGS 9.5": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2023 luminance green luke schoonmaker auto /25 135|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2020 mosaic debut chase claypool 278 psa 10 gem mt|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2020 mosaic debut prizm jk dobbins 275 psa 9 1l8o|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2024 leaf electrum- /15 matthew golden prospect auto pa-mg1 purple|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2026 chrome cole payton black geometric /10 ssp|Raw": {
+      "comp": 54.88,
+      "cnt": 4,
+      "date": "2026-12-24"
+    },
+    "2025 signature class drake maye fluidity case hit f-3|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "jayden daniels /1454 psa 10 2024 instant|PSA 10": {
+      "comp": 23.94,
+      "cnt": 5,
+      "date": "2026-12-24"
+    },
+    "2024 mosaic debut jayden daniels 272 camo pink mosaic prizm|PSA 9": {
+      "comp": 29.5,
+      "cnt": 2,
+      "date": "2026-12-24"
+    },
+    "2023 luminance 100 signatures billy johnson white shoes auto 8gd|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "michael thomas /50 numbers patch 2018 immaculate im-92|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2025 select 27 chimere dike concourse zebra shock case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "date": "2026-12-24"
+    },
+    "2023 mosaic cj stroud debut silver prizm nd-3 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2023 instant /749 cj stroud joe burrow 46 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2025 chrome- /75 jordan james on auto purple au no|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2020 score- /6 austin ekeler 149 end zone green rb|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "date": "2026-12-24"
+    },
+    "2025 rookies stars jaydon blue auto redemption 139|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/407454755764?_skw=NFL+Auto&hash=item5ede322bb4:g:UH4AAeSwr6drLUpV",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2026 chrome laremy tunsil team camo variation sp|Raw": {
+      "comp": 15.97,
+      "cnt": 6,
+      "ship": 5.77,
+      "url": "https://www.ebay.com/itm/117580530764?_skw=NFL+SP&hash=item1b6058844c:g:wl0AAeSw-C5rLS~p",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "cam ward 2026 flagship touchdown td-13 insert case hit ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 5.95,
+      "url": "https://www.ebay.com/itm/366895863534?_skw=NFL+Case+Hit&hash=item556cb296ee:g:V4MAAeSwitJrKIon",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2022 mosaic matt corral debut green 273 psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 6.03,
+      "url": "https://www.ebay.com/itm/407453312966?_skw=NFL+PSA+10&hash=item5ede1c27c6:g:odUAAeSwertrLGcJ",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2023 mosaic debut anthony richardson nd-5 psa 9 7gk|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257913977519?_skw=NFL+PSA+9&hash=item3c0cdefaaf:g:1kIAAeSwzWVrLNZ~",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2026 bowman javonte williams auto bpa-jwi green /99|Raw": {
+      "comp": 24.99,
+      "cnt": 3,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/407454751630?_skw=NFL+Auto&hash=item5ede321b8e:g:QmYAAeSw1LRrLUkH",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2026 stadium club dillon thieneman upper-level sp /75|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/407454470541?_skw=NFL+SP&hash=item5ede2dd18d:g:nYsAAeSwN~1rLSEM",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "keenan allen mike williams /5 dual patch green 2019 origins|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676194535?_skw=NFL+SSP&hash=item35028f06e7:g:1uoAAeSwlSJqonBq",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2023 donruss optic brock purdy 168 rocket prizm case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 6.2,
+      "url": "https://www.ebay.com/itm/801065750638?_skw=NFL+Case+Hit&hash=itemba833d506e:g:1agAAeSwyjdrKFW6",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2023 mosaic debut stroud nd-3 reactive blue prizm psa 10|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 6.53,
+      "url": "https://www.ebay.com/itm/117579854989?_skw=NFL+PSA+10&hash=item1b604e348d:g:cS0AAeSwDXlrLGLo",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2020 mosaic justin herbert debut green mosaic 263 psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 5.65,
+      "url": "https://www.ebay.com/itm/307350782513?_skw=NFL+PSA+9&hash=item478f88c231:g:29wAAeSwAqdrLMr9",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "maxwell hairston /60 super bowl lx 2025 prizm 360 sp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676192687?_skw=NFL+SP&hash=item35028effaf:g:pBQAAeSwBSVqol4Y",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "carson wentz /4 marble prizm 2018 spectra 48 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676192057?_skw=NFL+SSP&hash=item35028efd39:g:KCQAAeSwSKpqomSo",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "kyle williams 2025 phoenix prizm phoenician ssp case hit 25|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 9.35,
+      "url": "https://www.ebay.com/itm/307343691213?_skw=NFL+Case+Hit&hash=item478f1c8dcd:g:vV0AAeSw6cZrJq4U",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2025 score dak prescott 16 top 100 sp case hit|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 1.5,
+      "url": "https://www.ebay.com/itm/366902533936?_skw=NFL+SP&hash=item556d185f30:g:vngAAeSwsxhrLQLT",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "javonte williams /8 plum blossom ssp 2025 prizm 1|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676191589?_skw=NFL+SSP&hash=item35028efb65:g:ZK8AAeSwO-NqomfE",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2025 prizm tyler shough black white checkerboard 327 ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 6.03,
+      "url": "https://www.ebay.com/itm/377756557125?_skw=NFL+Case+Hit&hash=item57f40b9f45:g:4OkAAeSwPqFrHzd7",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2023 mosaic stroud reactive blue mosaic debut nd-3 psa 10|PSA 10": {
+      "comp": 44.0,
+      "cnt": 4,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/336958181162?_skw=NFL+PSA+10&hash=item4e7445cf2a:g:R8QAAeSwN2trLFlX",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2024 mosaic debut jj mccarthy 275 psa 9 0us8|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257913596600?_skw=NFL+PSA+9&hash=item3c0cd92ab8:g:hOcAAeSwda1rLJGA",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2026 fernando mendoza wave parallel sp -16 pack fresh|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/267881242944?_skw=NFL+SP&hash=item3e5ef76140:g:QNkAAeSw84FrLOx8",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "reggie bush ssp genesis prizm case hit 2021 mosaic 144|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676077922?_skw=NFL+SSP&hash=item35028d3f62:g:f44AAeSwB9NrLPXq",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2022 mosaic james 211 honeycomb prizm case hit ssp|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/128249492943?_skw=NFL+Case+Hit&hash=item1ddc43f5cf:g:tGoAAeSwFTRrHwrN",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2023 mosaic debut reactive blue prizm will levis nd-4 psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/237270767413?_skw=NFL+PSA+10&hash=item373e709735:g:Vx4AAeSwOz1rLFpf",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2024 mosaic debut rome odunze 281 green prizm psa 9|PSA 9": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 5.65,
+      "url": "https://www.ebay.com/itm/801077224216?_skw=NFL+PSA+9&hash=itemba83ec6318:g:kI8AAeSw57BrLI98",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "tyler warren sp starry night 2026 chrome cosmic stn-10|Raw": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 16.27,
+      "url": "https://www.ebay.com/itm/227676006518?_skw=NFL+SP&hash=item35028c2876:g:UogAAeSwWgVrLOMB",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "pierre strong jr 2022 select tie dye prizm auto /25|Raw": {
+      "comp": 0.0,
+      "cnt": 1,
+      "ship": 4.5,
+      "url": "https://www.ebay.com/itm/168945599541?_skw=NFL+SSP&hash=item2755f14435:g:kXcAAOSwxxFjeHoL",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2021 mosaic debut reactive blue prizm zach wilson 243 psa|PSA 10": {
+      "comp": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912949941?_skw=NFL+PSA+10&hash=item3c0ccf4cb5:g:yNkAAeSwZvRrLCNC",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "psa 9 2024 mosaic debut michael penix jr 274|PSA 9": {
+      "comp": 14.99,
+      "cnt": 5,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/801077218363?_skw=NFL+PSA+9&hash=itemba83ec4c3b:g:j1kAAeSw1LRrLI8C",
+      "date": "2026-12-24",
+      "last_hit": ""
+    },
+    "2021 mosaic mac jones debut green mosaic prizm 245 psa|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/940190277351?_skw=NFL+PSA+10&hash=itemdae7b51ee7:g:P4wAAeSwtIlrLDs7",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2024 chrome anthony richardson auto green refractor /99 psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.77,
+      "url": "https://www.ebay.com/itm/377762663100?_skw=NFL+PSA+9&hash=item57f468cabc:g:owQAAeSw~U9rLdVL",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2025 instant draft pick 34 jayden higgins auto /99|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/227676580805?_skw=NFL+Auto&hash=item350294ebc5:g:NjcAAeSwLuFp4WYu",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2024 instant jayden daniels 182 /422 sp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.78,
+      "url": "https://www.ebay.com/itm/801080394699?_skw=NFL+SP&hash=itemba841cc3cb:g:exoAAeSwkNprLcN8",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "ssp team lightboard 2026 chrome robert spillane 207|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/287815562060?_skw=NFL+SSP&hash=item430324f34c:g:hFAAAeSwrcNrLZK5",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2021 mosaic debut mac jones reactive orange 245 psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/940190926319?_skw=NFL+PSA+10&hash=itemdae7bf05ef:g:yT0AAeSw0KZrLJ9x",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2023 instant /1643 cj stroud 55 psa 9 16r2|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/336960238085?_skw=NFL+PSA+9&hash=item4e74653205:g:oVgAAeSwIORrLcws",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "chase brown 2024 donruss auto signature series|Raw": {
+      "comp": 13.99,
+      "min": 6.5,
+      "max": 20.0,
+      "cnt": 43,
+      "ship": 1.49,
+      "url": "https://www.ebay.com/itm/237273465612?_skw=NFL+Auto&hash=item373e99c30c:g:sBQAAeSwcAtrLc6W",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "nate wiggins 2026 chrome 27 team camo refractor sp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/840247820559?_skw=NFL+SP&hash=itemc3a2ac410f:g:AnYAAeSwCANrGDpP",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "joey bosa 2024 select club level zebra prizm case hit|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.51,
+      "url": "https://www.ebay.com/itm/820521424699?_skw=NFL+SSP&hash=itembf0ae3573b:g:H3EAAeSw08NrLXal",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2023 mosaic green debut bijan robinson nd9 psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/147738804548?_skw=NFL+PSA+10&hash=item2265eb4144:g:kIAAAeSwIBZrKV0x",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic justin herbert 263 green mosaic prizm debut psa|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 6.56,
+      "url": "https://www.ebay.com/itm/366903284680?_skw=NFL+PSA+9&hash=item556d23d3c8:g:5m0AAeSwTe9rLaW4",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 chrome davison igbinosun on auto pink refractor /250|Raw": {
+      "comp": 13.76,
+      "min": 10.5,
+      "max": 17.02,
+      "cnt": 2,
+      "ship": 1.25,
+      "url": "https://www.ebay.com/itm/336960216024?_skw=NFL+Auto&hash=item4e7464dbd8:g:hHkAAeSwnsNrLceb",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2025 signature jihaad campbell orange /50 auto sp|Raw": {
+      "comp": 4.48,
+      "min": 2.49,
+      "max": 18.68,
+      "cnt": 6,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/801079450940?_skw=NFL+SP&hash=itemba840e5d3c:g:iL0AAeSwLl5rLVYk",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 billboard material matthew stafford ssp bm-30|Raw": {
+      "comp": 40.5,
+      "min": 17.39,
+      "max": 57.49,
+      "cnt": 20,
+      "ship": 5.54,
+      "url": "https://www.ebay.com/itm/198889946756?_skw=NFL+SSP&hash=item2e4ec3be84:g:4S8AAeSw6eprLWij",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic debut red prizm tua tagovailoa 262 psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912818743?_skw=NFL+PSA+10&hash=item3c0ccd4c37:g:XMAAAeSwOpprLA0I",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic debut prizm clyde edwards-helaire 266 psa 9 1b8|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/336960485826?_skw=NFL+PSA+9&hash=item4e7468f9c2:g:N2gAAeSwkcBrLfXt",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 stars blue /150 rico dowdle nflsa-rdo auto 0yq9|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/237274402427?_skw=NFL+Auto&hash=item373ea80e7b:g:2S8AAeSwRmRrLkqw",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 leaf patriot edition p-03 barry sanders silver holo kaboom|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/880234419243?_skw=NFL+SP&hash=itemccf20f542b:g:QegAAeSwIORrLey2",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2025 select premier level brian urlacher zebra prizm ssp 200|Raw": {
+      "comp": 64.0,
+      "min": 55.0,
+      "max": 70.0,
+      "cnt": 7,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/237274242094?_skw=NFL+SSP&hash=item373ea59c2e:g:NVEAAeSw08NrLjLb",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2024 select cory trice zebra case hit ssp 140|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.63,
+      "url": "https://www.ebay.com/itm/820518743705?_skw=NFL+Case+Hit&hash=itembf0aba6e99:g:IYgAAeSwQ1lrLISS",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic debut pink camo prizm clyde edwards-helaire psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/237273921661?_skw=NFL+PSA+10&hash=item373ea0b87d:g:ks0AAeSwxmdrLgyY",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2021 prestige aaron rodgers heroes he-8 psa 9|PSA 9": {
+      "comp": 19.94,
+      "min": 19.88,
+      "max": 20.0,
+      "cnt": 2,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/336959799353?_skw=NFL+PSA+9&hash=item4e745e8039:g:NA8AAeSwUG5rLXt7",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "tanner mckee sp variation ticket auto 2023 contenders 135|Raw": {
+      "comp": 17.0,
+      "min": 5.5,
+      "max": 125.0,
+      "cnt": 13,
+      "ship": 16.3,
+      "url": "https://www.ebay.com/itm/227677298822?_skw=NFL+Auto&hash=item35029fe086:g:VzcAAeSw-9NrLiyL",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 leaf patriot edition p-17 drew brees pink kaboom /7|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/880234419281?_skw=NFL+SP&hash=itemccf20f5451:g:RCoAAeSw3qxrLey2",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "kaden wetjen holiday light 9 /50 2026 ssp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/168947486766?_skw=NFL+SSP&hash=item27560e102e:g:aqwAAeSwkcBrLgQa",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic russell wilson stained glass sg10 ssp case hit|Raw": {
+      "comp": 26.0,
+      "min": 11.24,
+      "max": 54.99,
+      "cnt": 7,
+      "ship": 6.63,
+      "url": "https://www.ebay.com/itm/336958361377?_skw=NFL+Case+Hit&hash=item4e74488f21:g:Fv0AAeSweatrLH0B",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2025 instant draft night ashton jeanty nfldn-6 psa 10|PSA 10": {
+      "comp": 25.0,
+      "min": 20.0,
+      "max": 30.0,
+      "cnt": 4,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/198890708194?_skw=NFL+PSA+10&hash=item2e4ecf5ce2:g:oU4AAeSwFIdrLgDR",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 now fernando mendoza fmen psa 9 draft 1 pick|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 8.05,
+      "url": "https://www.ebay.com/itm/407454946983?_skw=NFL+PSA+9&hash=item5ede3516a7:g:HboAAeSwwchrLXZP",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "earl campbell /9 once upon time in auto 2024 leaf|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 16.3,
+      "url": "https://www.ebay.com/itm/227677248152?_skw=NFL+Auto&hash=item35029f1a98:g:leAAAeSwMTVqoonI",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "najee harris 2021 certified autograph jersey rpa auto sp /199|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.95,
+      "url": "https://www.ebay.com/itm/327525429219?_skw=NFL+SP&hash=item4c42096fe3:g:rxcAAeSwo-lqYYHq",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 chrome rashid shaheed team camo ssp|Raw": {
+      "comp": 19.5,
+      "min": 14.99,
+      "max": 24.99,
+      "cnt": 5,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/287815959643?_skw=NFL+SSP&hash=item43032b045b:g:Q~8AAeSwPjtrLexE",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2017 spectra onta foreman patch auto aspiring apa-df /10|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.54,
+      "url": "https://www.ebay.com/itm/227677829154?_skw=NFL+Auto&hash=item3502a7f822:g:FfAAAeSw3JprLrD8",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2022 select dp youth explosion auto bailey zappe ye-bza ny|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.5,
+      "url": "https://www.ebay.com/itm/168947354042?_skw=NFL+SP&hash=item27560c09ba:g:w5MAAOSw88xkF063",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "garrett nussmeier lightboard refractor ssp 347 2026 chrome|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 6.13,
+      "url": "https://www.ebay.com/itm/128269825524?_skw=NFL+SSP&hash=item1ddd7a35f4:g:EyMAAeSwEexrLrGV",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2022 mosaic christian watson debut 281 reactive orange psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.56,
+      "url": "https://www.ebay.com/itm/327525946924?_skw=NFL+PSA+10&hash=item4c4211562c:g:JpYAAeSwH7BrLmM5",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2021 instant /1144 mac jones 23 psa 9 5ov|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/336961049328?_skw=NFL+PSA+9&hash=item4e747192f0:g:3EcAAeSwK0ZrLk-I",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 stadium club dont thornton jr blue auto 165 /150|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.2,
+      "url": "https://www.ebay.com/itm/920292518021?_skw=NFL+Auto&hash=itemd645b56885:g:La4AAeSwgiVrLq7~",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "dj moore sp ticket silver auto 2018 contenders optic 107|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 16.3,
+      "url": "https://www.ebay.com/itm/227677140662?_skw=NFL+SP&hash=item35029d76b6:g:sY0AAeSwjwZrLgaL",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2023 instant tank dell serial 34 /5 ssp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.83,
+      "url": "https://www.ebay.com/itm/407456559754?_skw=NFL+SSP&hash=item5ede4db28a:g:198AAeSwNTRrLqGG",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "psa 10 10 2024 mosaic debut ben sinnott honeycomb prizm|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.66,
+      "url": "https://www.ebay.com/itm/227677043745?_skw=NFL+PSA+10&hash=item35029bfc21:g:5pwAAeSwNQ1rLezk",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic rookies joe burrow 201 psa 9|PSA 9": {
+      "comp": 25.0,
+      "min": 18.0,
+      "max": 44.99,
+      "cnt": 23,
+      "ship": 6.99,
+      "url": "https://www.ebay.com/itm/117580692319?_skw=NFL+PSA+9&hash=item1b605afb5f:g:hpwAAeSwkGhrLVYr",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 mangaverse william perry auto 55|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/940194200852?_skw=NFL+Auto&hash=itemdae7f0fd14:g:egoAAeSw2eZrLpKP",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "barry sanders /99 rise to the hall patch 2024 origins|Raw": {
+      "comp": 39.84,
+      "min": 39.7,
+      "max": 39.99,
+      "cnt": 2,
+      "ship": 16.3,
+      "url": "https://www.ebay.com/itm/227677004095?_skw=NFL+SP&hash=item35029b613f:g:s5gAAeSwqxxrLeER",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "max klare 2026 flagship 340 team logo border ssp la|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/840249617650?_skw=NFL+SSP&hash=itemc3a2c7acf2:g:qtgAAeSwUkpqnJm0",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2021 mosaic debut reactive yellow prizm trey lance 244 psa|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912650064?_skw=NFL+PSA+10&hash=item3c0ccab950:g:ByEAAeSwSulrK--b",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2023 mosaic anthony richardson debut reactive yellow nd-5 psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.5,
+      "url": "https://www.ebay.com/itm/860262498900?_skw=NFL+PSA+9&hash=itemc84ba40254:g:PHYAAeSw-9NrLIMm",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2026 holiday devonta smith 82 autographs insert auto|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/840249573799?_skw=NFL+Auto&hash=itemc3a2c701a7:g:IS8AAeSwWTRrLpVK",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2022 national treasures rgs-kp kenny pickett gear /99 auto|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/860265484305?_skw=NFL+Auto&hash=itemc84bd19011:g:G8UAAeSwUFdrLvct",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "tyler warren sp yellow red prizm auto 2025 mosaic 354|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 16.3,
+      "url": "https://www.ebay.com/itm/227677244811?_skw=NFL+SP&hash=item35029f0d8b:g:IEsAAeSwpCRqo~7L",
+      "date": "2026-12-25",
+      "last_hit": ""
+    },
+    "2020 mosaic justin jefferson debut 270 psa 10|PSA 10": {
+      "comp": 43.0,
+      "min": 33.0,
+      "max": 78.0,
+      "cnt": 11,
+      "ship": 6.99,
+      "url": "https://www.ebay.com/itm/206791194369?_skw=NFL+PSA+10&hash=item3025b73701:g:iVoAAeSwGUhrLu5A",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2023 select hockenson 174 silver prizm psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.49,
+      "url": "https://www.ebay.com/itm/820526046094?_skw=NFL+PSA+9&hash=itembf0b29db8e:g:erUAAOSwJ0Rn-x6T",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 bowman redemption chrome auto malachi lawrence|Raw": {
+      "comp": 17.53,
+      "min": 0.99,
+      "max": 49.99,
+      "cnt": 66,
+      "ship": 2.36,
+      "url": "https://www.ebay.com/itm/960351615927?_skw=NFL+Auto&hash=itemdf996abbb7:g:aDAAAeSwaSJrLxwc",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 leaf patriot edition p-04 bo jackson purple /10 sp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/880236387662?_skw=NFL+SP&hash=itemccf22d5d4e:g:GBoAAeSwH7BrLxle",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 leaf patriot edition pd-34 randy moss rob gronkowski ice|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/880236486873?_skw=NFL+SSP&hash=itemccf22ee0d9:g:B7AAAeSwv7JrLyrA",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2021 mosaic debut reactive blue prizm trey lance psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912650078?_skw=NFL+PSA+10&hash=item3c0ccab95e:g:NKAAAeSwGJhrK--Z",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2025 instant rps first travis hunter rpsfl-35 /4062 psa 9|PSA 9": {
+      "comp": 11.5,
+      "min": 10.0,
+      "max": 12.99,
+      "cnt": 2,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/880236087141?_skw=NFL+PSA+9&hash=itemccf228c765:g:cmUAAeSw4GlrLurn",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2023 wild draw auto maniachase brown auto /2|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.23,
+      "url": "https://www.ebay.com/itm/147744298084?_skw=NFL+Auto&hash=item22663f1464:g:Dw0AAeSwDXlrLxvK",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2021 instant ja marr chase all-pro /212 sp ap30|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 1.0,
+      "url": "https://www.ebay.com/itm/840250344936?_skw=NFL+SP&hash=itemc3a2d2c5e8:g:MmMAAOSw5lJiYhiW",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 cooper dejean orange rainbow foil /25 ssp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/801083713299?_skw=NFL+SSP&hash=itemba844f6713:g:MyQAAeSwwFFrLxKQ",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2021 mosaic debut reactive orange prizm trey lance 244 psa|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912645063?_skw=NFL+PSA+10&hash=item3c0ccaa5c7:g:X5EAAeSwctNrK-5U",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "mosaic 2021 michael carter auto autographs mosaic ra-35 psa|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.54,
+      "url": "https://www.ebay.com/itm/960351132733?_skw=NFL+PSA+9&hash=itemdf99635c3d:g:GyYAAeSwOCFrLuaE",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 bowman chimere dike paper auto orange /25 bpa-cd|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.99,
+      "url": "https://www.ebay.com/itm/128265465691?_skw=NFL+Auto&hash=item1ddd37af5b:g:oFIAAeSwJoVrKwaT",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2024 instant jayden daniels /6199 sp 54|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 1.0,
+      "url": "https://www.ebay.com/itm/880236309676?_skw=NFL+SP&hash=itemccf22c2cac:g:S5MAAOSwEwdm9LbB",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2016 chrome baker mayfield 2018 variation 2018-1 ssp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/920293078768?_skw=NFL+SSP&hash=itemd645bdf6f0:g:uGAAAeSwX~FrLveW",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2021 mosaic debut green prizm trey lance psa 10 gem|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/257912645071?_skw=NFL+PSA+10&hash=item3c0ccaa5cf:g:jx4AAeSwZXZrK-5U",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2024 mosaic debut bo nix 271 green mosaic psa 9|PSA 9": {
+      "comp": 23.5,
+      "min": 19.95,
+      "max": 24.94,
+      "cnt": 3,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/920294296844?_skw=NFL+PSA+9&hash=itemd645d08d0c:g:A1kAAeSwrcNrL3~B",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 material dual relic orange nfldra-jr jalen royals ssp auto|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/366905551430?_skw=NFL+Auto&hash=item556d466a46:g:H-kAAeSw4L1rL3yz",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2025 finest sean taylor sp 300|Raw": {
+      "comp": 8.0,
+      "min": 4.75,
+      "max": 15.0,
+      "cnt": 3,
+      "ship": 2.0,
+      "url": "https://www.ebay.com/itm/336962329868?_skw=NFL+SP&hash=item4e74851d0c:g:HowAAeSwKFtrL0bT",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "national treasures 2017 aaron rodgers emerald /5 ssp mvpx4 sb|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/267882761407?_skw=NFL+SSP&hash=item3e5f0e8cbf:g:AgIAAeSwyOFrL3yV",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2024 mosaic jaylen wright debut psa 10 pink camo|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 9.35,
+      "url": "https://www.ebay.com/itm/206791845469?_skw=NFL+PSA+10&hash=item3025c1265d:g:xqoAAeSwhmBrL2rO",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2023 mosaic debut nd4 will levis debut-reactive blue psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.5,
+      "url": "https://www.ebay.com/itm/920294129261?_skw=NFL+PSA+9&hash=itemd645cdfe6d:g:yEwAAeSwi7xrL3OA",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 bowman paper autograph gold bpa-at adam thielen auto /50|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.99,
+      "url": "https://www.ebay.com/itm/366905536067?_skw=NFL+Auto&hash=item556d462e43:g:2WkAAeSwtDdrL3nw",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "zach wilson 2022 encased 37 sapphire /25 sp g8c|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.05,
+      "url": "https://www.ebay.com/itm/307353388106?_skw=NFL+SP&hash=item478fb0844a:g:xEMAAOSwZA9mJIZf",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 chrome arvell reese day 1 ssp day1-6 case hit|Raw": {
+      "comp": 52.0,
+      "min": 35.25,
+      "max": 125.0,
+      "cnt": 9,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/960350333176?_skw=NFL+SSP&hash=itemdf995728f8:g:urYAAeSw4GlrLvrH",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2020 mosaic jalen hurts 222 green mosaic prizm psa 10|PSA 10": {
+      "comp": 81.38,
+      "min": 50.98,
+      "max": 99.99,
+      "cnt": 6,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/407457201088?_skw=NFL+PSA+10&hash=item5ede577bc0:g:QToAAeSwahFrLzc4",
+      "date": "2026-12-26",
+      "last_hit": "2026-12-26",
+      "last_all_in": 58.3
+    },
+    "2025 uno elite dk metcalf green foil parallel color match|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.5,
+      "url": "https://www.ebay.com/itm/880236948246?_skw=NFL+PSA+9&hash=itemccf235eb16:g:-ioAAeSwaC1rL2Z4",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 stars autographs goedert auto green /99 nflsa-dg|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/900198437516?_skw=NFL+Auto&hash=itemd19802128c:g:YQQAAeSwUK5rL1cN",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "jim zorn 2021 select prizim sp-jz autograph /117 h4c|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.05,
+      "url": "https://www.ebay.com/itm/307353388167?_skw=NFL+SP&hash=item478fb08487:g:NhEAAOSw2~ZmLCRZ",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 flagship golden mirror mack hollins ssp 140|Raw": {
+      "comp": 28.99,
+      "min": 24.99,
+      "max": 34.99,
+      "cnt": 6,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/820524267585?_skw=NFL+SSP&hash=itembf0b0eb841:g:ImAAAeSwQo9rLnRD",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2021 mosaic debut pink camo prizm trey lance psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/336957590934?_skw=NFL+PSA+10&hash=item4e743ccd96:g:BNwAAeSw0mxrK-5Y",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2025 uno elite brock bowers red foil parallel 21 psa|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.5,
+      "url": "https://www.ebay.com/itm/880236939776?_skw=NFL+PSA+9&hash=itemccf235ca00:g:7PkAAeSwwPhrL2V~",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "ito smith 2018 national treasures gear signature trios auto /99|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 1.5,
+      "url": "https://www.ebay.com/itm/147745024952?_skw=NFL+Auto&hash=item22664a2bb8:g:mcAAAOSw9WJmw8Z7",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 collectors kit josh allen raywave parallel -18 sp|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.85,
+      "url": "https://www.ebay.com/itm/237276911389?_skw=NFL+SP&hash=item373ece571d:g:ow4AAeSwdrprL8eo",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 holiday khalil mack menorah ssp /8 la|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.65,
+      "url": "https://www.ebay.com/itm/801085795413?_skw=NFL+SSP&hash=itemba846f2c55:g:8IMAAeSw-9NrL-6~",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "chrome 2025 nate wiggins case hit sp 28|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 3.0,
+      "url": "https://www.ebay.com/itm/307350771694?_skw=NFL+Case+Hit&hash=item478f8897ee:g:xLYAAeSwtjhrLMca",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2020 mosaic tua tagovailoa green prizm debut 262 psa 10|PSA 10": {
+      "comp": 22.25,
+      "min": 5.5,
+      "max": 32.55,
+      "cnt": 4,
+      "ship": 5.77,
+      "url": "https://www.ebay.com/itm/900199593958?_skw=NFL+PSA+10&hash=itemd19813b7e6:g:EZ4AAeSwH4ZrL~UL",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "score 2020 draft justin herbert -3 insert psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 1.36,
+      "url": "https://www.ebay.com/itm/860267191056?_skw=NFL+PSA+9&hash=itemc84beb9b10:g:1~4AAeSwkNprL-fi",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2024 wild /1 garret nussmeier auto lsu tigers/ qb no|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 6.07,
+      "url": "https://www.ebay.com/itm/287818250455?_skw=NFL+Auto&hash=item43034df8d7:g:rTsAAeSwAx5qIu5z",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "najee harris 2021 certified autograph jersey rpa auto sp /149|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 7.95,
+      "url": "https://www.ebay.com/itm/327526570188?_skw=NFL+SP&hash=item4c421ad8cc:g:fZ4AAeSwHg9qYYcc",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "barry sanders mangaverse green /99 ssp oklahoma state hof|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.77,
+      "url": "https://www.ebay.com/itm/168949944006?_skw=NFL+SSP&hash=item2756338ec6:g:6jAAAeSwardrL-uo",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "trey lance 2021 mosaic debut red mosaic prizm 244 psa|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.72,
+      "url": "https://www.ebay.com/itm/920295129149?_skw=NFL+PSA+10&hash=itemd645dd403d:g:-a4AAeSw2eZrL-jt",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2024 instant black white rookies bwr3 caleb williams psa 9|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 1,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/147744931843?_skw=NFL+PSA+9&hash=item226648c003:g:5tEAAeSwsxtrL-Hy",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 immaculate clutch time ink auto don beebe cti-dbe /99|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 5.77,
+      "url": "https://www.ebay.com/itm/128271215553?_skw=NFL+Auto&hash=item1ddd8f6bc1:g:NAUAAeSwnbNrL-8o",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2022 select youth explosion auto bailey zappe ye-bza ny|Raw": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.5,
+      "url": "https://www.ebay.com/itm/168947353989?_skw=NFL+SP&hash=item27560c0985:g:IAMAAOSwto1kF1Uo",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2026 chrome baker mayfield 2018 variation 2018-1 ssp|Raw": {
+      "comp": 50.38,
+      "min": 29.99,
+      "max": 110.0,
+      "cnt": 6,
+      "ship": 5.87,
+      "url": "https://www.ebay.com/itm/366906120267?_skw=NFL+SSP&hash=item556d4f184b:g:yPMAAeSwRBFrL-aY",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2020 prizm light blue prizm jacob eason 331 psa 10|PSA 10": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 0.0,
+      "url": "https://www.ebay.com/itm/880237616423?_skw=NFL+PSA+10&hash=itemccf2401d27:g:W3QAAeSwJZJq13YR",
+      "date": "2026-12-26",
+      "last_hit": ""
+    },
+    "2023 mosaic debut cj stroud nd-3 psa 9 0i1b|PSA 9": {
+      "comp": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "cnt": 0,
+      "ship": 4.99,
+      "url": "https://www.ebay.com/itm/336958448546?_skw=NFL+PSA+9&hash=item4e7449e3a2:g:V84AAeSwFIdrLIus",
+      "date": "2026-12-26",
+      "last_hit": ""
+    }
+  },
+  "alerted": {
+    "v1|117564745031|0": 53.0,
+    "v1|227660221490|0": 63.59,
+    "v1|920234259667|0": 40.62,
+    "v1|860239071590|0": 41.34,
+    "v1|326509941153|0": 58.29,
+    "v1|307025701392|0": 58.3,
+    "v1|168941986757|0": 21.2,
+    "v1|137512895496|0": 23.31,
+    "v1|366235624579|0": 23.32,
+    "v1|285957183002|0": 26.5,
+    "v1|226104235320|0": 26.5,
+    "v1|940190292768|0": 27.55,
+    "v1|920277010234|0": 26.5,
+    "v1|227675626059|0": 31.79,
+    "v1|257913184967|0": 35.5,
+    "v1|198888119399|0": 37.09,
+    "v1|800962886063|0": 42.39,
+    "v1|138005580404|0": 42.39,
+    "v1|227667793715|0": 42.39,
+    "v1|407436067963|0": 49.81,
+    "v1|267685000446|0": 18.84,
+    "v1|386956229245|0": 22.28,
+    "v1|316892345745|0": 23.17,
+    "v1|227472093332|0": 23.78,
+    "v1|128193062212|0": 25.29,
+    "v1|407457201088|0": 58.3
+  }
+}
