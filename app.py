@@ -2779,20 +2779,30 @@ if stream_calc_open:
             options=[
                 "I know my Loop / Spots → Solve for Price",
                 "I know my Starting/Avg Bid → Solve for Loop Size & Floor Spots",
+                "I know my Loop Size & Avg Bid → Solve for Profit & Break-Even",
             ],
             horizontal=True,
             key="sc_mode",
         )
-        is_mode_a = sc_mode.startswith("I know my Loop")
+        is_mode_a = sc_mode.startswith("I know my Loop / Spots")
+        is_mode_b = sc_mode.startswith("I know my Starting")
+        is_mode_c = sc_mode.startswith("I know my Loop Size & Avg Bid")
 
-        th1, th2, th3 = st.columns([1.8, 1.0, 1.0])
+        if is_mode_c:
+            th1, th2, th3, th4 = st.columns([1.4, 0.85, 0.85, 0.9])
+        else:
+            th1, th2, th3 = st.columns([1.8, 1.0, 1.0])
+            th4 = None
+
         with th1:
             if is_mode_a:
                 st.caption("Set your **Total Loop Size (N)** and upper tiers — **Floor Items** auto-fill the remaining spots.")
-            else:
+            elif is_mode_b:
                 st.caption("Set your **Starting / Avg Bid ($)** and upper tiers — we solve for the **Total Loop Size (N)** & **Floor Spots** needed.")
+            else:
+                st.caption("Set both **Total Loop Size (N)** and **Avg Bid ($)** — we solve for **Profit / Loss**, **Net Margin**, and **Break-Even Stop Spot** (Target Margin slider is ignored).")
         with th2:
-            if is_mode_a:
+            if is_mode_a or is_mode_c:
                 sc_target_loop_n = int(
                     st.number_input(
                         "Total Loop Size (N)",
@@ -2818,17 +2828,42 @@ if stream_calc_open:
                     )
                 )
                 sc_target_loop_n = 0
-        with th3:
-            sc_num_mid_tiers = int(
-                st.number_input(
-                    "Mid Tiers (excl. Chasers & Floor)",
-                    min_value=0,
-                    max_value=8,
-                    value=1,
-                    step=1,
-                    key="sc_num_mid_tiers",
+        if is_mode_c and th4 is not None:
+            with th3:
+                sc_avg_bid_in = float(
+                    st.number_input(
+                        "Avg / Starting Bid ($)",
+                        min_value=0.01,
+                        max_value=10000.0,
+                        value=5.00,
+                        step=0.50,
+                        format="%.2f",
+                        key="sc_avg_bid_c",
+                    )
                 )
-            )
+            with th4:
+                sc_num_mid_tiers = int(
+                    st.number_input(
+                        "Mid Tiers",
+                        min_value=0,
+                        max_value=8,
+                        value=1,
+                        step=1,
+                        key="sc_num_mid_tiers",
+                    )
+                )
+        else:
+            with th3:
+                sc_num_mid_tiers = int(
+                    st.number_input(
+                        "Mid Tiers (excl. Chasers & Floor)",
+                        min_value=0,
+                        max_value=8,
+                        value=1,
+                        step=1,
+                        key="sc_num_mid_tiers",
+                    )
+                )
 
         t1a, t1b, t1c = st.columns([1.1, 1.2, 0.9])
         with t1a:
@@ -2869,7 +2904,7 @@ if stream_calc_open:
         # In Mode B, solve for the Loop Size (N) needed at E[k] given sc_avg_bid_in & sc_floor_unit
         solved_be_n = None
         solved_tgt_n = None
-        if not is_mode_a and be_denom > 0 and tgt_denom > 0:
+        if is_mode_b and be_denom > 0 and tgt_denom > 0:
             for n_try in range(sc_upper_cnt, sc_upper_cnt + 2501):
                 fl_try = n_try - sc_upper_cnt
                 nc_cogs_try = sc_mid_cogs_total + (fl_try * sc_floor_unit)
@@ -2888,7 +2923,7 @@ if stream_calc_open:
             sc_target_loop_n = solved_tgt_n if solved_tgt_n is not None else (solved_be_n if solved_be_n is not None else sc_upper_cnt)
 
         sc_floor_cnt = sc_target_loop_n - sc_upper_cnt
-        sc_floor_overflow = is_mode_a and sc_floor_cnt < 0
+        sc_floor_overflow = (is_mode_a or is_mode_c) and sc_floor_cnt < 0
         sc_floor_cnt_safe = max(0, sc_floor_cnt)
         sc_floor_total = sc_floor_cnt_safe * sc_floor_unit
 
@@ -2949,7 +2984,7 @@ if stream_calc_open:
         st.warning("Enter inventory COGS greater than **$0.00** to calculate.")
     elif be_denom <= 0:
         st.error("Effective Fee Rate must be less than **100%**.")
-    elif tgt_denom <= 0:
+    elif not is_mode_c and tgt_denom <= 0:
         st.error(
             f"**Fee Rate ({sc_fee_pct:.1f}%) + Target Net Margin ({sc_margin_pct}%) = {sc_fee_pct + sc_margin_pct:.1f}%**, "
             "which must be strictly less than **100%** to solve for a profitable price or stop point."
@@ -2976,7 +3011,7 @@ if stream_calc_open:
             b1.metric("Break-Even Avg Bid (Full)", f"${be_bid_full:,.2f}")
             b2.metric("Target Avg Bid (Full)", f"${tgt_bid_full:,.2f}")
             b3.metric("Full-Loop COGS", f"${sc_full_cogs:,.2f}")
-        else:
+        elif is_mode_b:
             active_bid = sc_avg_bid_in
             if solved_tgt_n is None:
                 st.warning(
@@ -3002,6 +3037,26 @@ if stream_calc_open:
             m4.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {eff_loop_n}")
             m5.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {eff_loop_n}")
             m6.metric("Expected Stop Spot E[k]", f"Spot #{eff_exp_k:,}")
+        else:
+            active_bid = sc_avg_bid_in
+            ek_c = _sc_stats(eff_exp_k, active_bid, fee_rate, eff_loop_n)
+            full_c = _sc_stats(eff_loop_n, active_bid, fee_rate, eff_loop_n)
+            min_k_be = None
+            for k_try in range(sc_chaser_cnt, eff_loop_n + 1):
+                if _sc_stats(k_try, active_bid, fee_rate, eff_loop_n)["net"] >= 0:
+                    min_k_be = k_try
+                    break
+
+            st.markdown(f"**Results @ `{eff_loop_n:,}`-Spot Loop & `${active_bid:,.2f}` Avg Bid** *(Target Margin slider ignored in this mode)*")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Expected Stop Spot E[k]", f"Spot #{eff_exp_k:,}")
+            c2.metric("Profit / Loss @ E[k]", f"${ek_c['net']:,.2f}", f"{ek_c['margin_pct']:.1f}% net margin")
+            c3.metric("Break-Even Stop Spot", f"Spot #{min_k_be:,}" if min_k_be is not None else f"Never (> #{eff_loop_n})")
+
+            c4, c5, c6 = st.columns(3)
+            c4.metric("Realized COGS @ E[k]", f"${ek_c['realized']:,.2f}")
+            c5.metric("Carryover @ E[k]", f"${ek_c['carryover']:,.2f}")
+            c6.metric("Full Sellout Net Profit", f"${full_c['net']:,.2f}", f"{full_c['margin_pct']:.1f}% net margin")
 
         st.divider()
         st.markdown("**Simulate Stopping Spot (Last Chaser Hit at Spot #)**")
