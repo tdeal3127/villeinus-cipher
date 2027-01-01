@@ -2768,8 +2768,23 @@ if stream_calc_open:
             )
 
     with st.container(border=True):
-        st.markdown("**3-Tier Inventory Inputs**")
-        t1a, t1b, t1c = st.columns([1.0, 1.2, 1.0])
+        th1, th2 = st.columns([2.2, 1.0])
+        with th1:
+            st.markdown("**Dynamic Tiered Inventory Inputs**")
+            st.caption("Tier 1 sets the **stopping targets** (Chasers — 100% realized when the set ends). Add extra tiers for different pack or single levels.")
+        with th2:
+            sc_num_tiers = int(
+                st.number_input(
+                    "Number of Tiers",
+                    min_value=1,
+                    max_value=10,
+                    value=3,
+                    step=1,
+                    key="sc_num_tiers",
+                )
+            )
+
+        t1a, t1b, t1c = st.columns([1.1, 1.2, 0.9])
         with t1a:
             sc_chaser_cnt = int(st.number_input("Tier 1: Chasers (Count)", min_value=1, max_value=500, value=3, step=1, key="sc_chaser_cnt"))
         with t1b:
@@ -2777,26 +2792,28 @@ if stream_calc_open:
         with t1c:
             st.metric("Tier 1 Total", f"${sc_chaser_cogs:,.2f}")
 
-        t2a, t2b, t2c = st.columns([1.0, 1.2, 1.0])
-        with t2a:
-            sc_mid_cnt = int(st.number_input("Tier 2: Mid / Packs (Count)", min_value=0, max_value=5000, value=9, step=1, key="sc_mid_cnt"))
-        with t2b:
-            sc_mid_unit = float(st.number_input("Mid Unit COGS ($)", min_value=0.0, max_value=10000.0, value=4.92, step=0.25, format="%.2f", key="sc_mid_unit"))
-        sc_mid_total = sc_mid_cnt * sc_mid_unit
-        with t2c:
-            st.metric("Tier 2 Total", f"${sc_mid_total:,.2f}")
+        sc_extra_defaults = {
+            2: ("Mid / Retail Packs", 9, 4.92),
+            3: ("Floor Items", 43, 0.55),
+        }
+        sc_non_chaser_cnt = 0
+        sc_non_chaser_cogs = 0.0
+        for tier_idx in range(2, sc_num_tiers + 1):
+            def_lbl, def_cnt, def_unit = sc_extra_defaults.get(tier_idx, (f"Tier {tier_idx} Items", 0, 1.00))
+            ta, tb, tc, td = st.columns([1.35, 0.85, 0.95, 0.85])
+            with ta:
+                st.text_input(f"Tier {tier_idx} Label", value=def_lbl, key=f"sc_t_lbl_{tier_idx}")
+            with tb:
+                t_cnt = int(st.number_input("Count", min_value=0, max_value=10000, value=def_cnt, step=1, key=f"sc_t_cnt_{tier_idx}"))
+            with tc:
+                t_unit = float(st.number_input("Unit COGS ($)", min_value=0.0, max_value=10000.0, value=def_unit, step=0.25, format="%.2f", key=f"sc_t_unit_{tier_idx}"))
+            t_tot = t_cnt * t_unit
+            sc_non_chaser_cnt += t_cnt
+            sc_non_chaser_cogs += t_tot
+            with td:
+                st.metric(f"Tier {tier_idx} Total", f"${t_tot:,.2f}")
 
-        t3a, t3b, t3c = st.columns([1.0, 1.2, 1.0])
-        with t3a:
-            sc_floor_cnt = int(st.number_input("Tier 3: Floor Items (Count)", min_value=0, max_value=10000, value=43, step=1, key="sc_floor_cnt"))
-        with t3b:
-            sc_floor_unit = float(st.number_input("Floor Unit COGS ($)", min_value=0.0, max_value=10000.0, value=0.55, step=0.05, format="%.2f", key="sc_floor_unit"))
-        sc_floor_total = sc_floor_cnt * sc_floor_unit
-        with t3c:
-            st.metric("Tier 3 Total", f"${sc_floor_total:,.2f}")
-
-        sc_loop_n = sc_chaser_cnt + sc_mid_cnt + sc_floor_cnt
-        sc_non_chaser_cogs = sc_mid_total + sc_floor_total
+        sc_loop_n = sc_chaser_cnt + sc_non_chaser_cnt
         sc_full_cogs = sc_chaser_cogs + sc_non_chaser_cogs
         sc_exp_k = max(sc_chaser_cnt, min(sc_loop_n, int(round((sc_chaser_cnt * (sc_loop_n + 1)) / (sc_chaser_cnt + 1)))))
 
