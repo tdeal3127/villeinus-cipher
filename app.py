@@ -2750,13 +2750,13 @@ if stream_calc_open:
                 "Effective Fee Rate (%)",
                 min_value=0.0,
                 max_value=95.0,
-                value=6.0,
+                value=8.0,
                 step=0.5,
                 format="%.2f",
                 key="sc_fee_pct",
-                help="Default 6.0% TikTok Shop Collectibles/Trading Cards referral fee. Pre-owned is 5%; sellers often buffer to 8%–9.5% if running promotions.",
+                help="Defaulted to 8.0% promo buffer. TikTok Shop Collectibles/Trading Cards referral fee is 6.0% (pre-owned is 5.0%); sellers often buffer 8%–9.5%.",
             )
-            st.caption("Pre-owned is 5%; buffer 8%–9.5% if running promos.")
+            st.caption("Default 8.0% (6.0% base Collectibles fee + promo buffer).")
         with fc2:
             sc_margin_pct = st.slider(
                 "Target Net Margin (%)",
@@ -2832,11 +2832,11 @@ if stream_calc_open:
         with ba3:
             sc_floor_val = st.number_input("Floor Value ($)", min_value=0.0, max_value=50000.0, value=0.0, step=1.0, format="%.2f", key="sc_floor_val", help="Cheapest item a buyer can walk away with.")
 
-    def _sc_stats(k_val: int, avg_bid: float, fee_r: float) -> dict:
-        if sc_loop_n <= sc_chaser_cnt:
+    def _sc_stats(k_val: int, avg_bid: float, fee_r: float, loop_n: int) -> dict:
+        if loop_n <= sc_chaser_cnt:
             prop = 0.0
         else:
-            prop = max(0.0, min(1.0, (k_val - sc_chaser_cnt) / (sc_loop_n - sc_chaser_cnt)))
+            prop = max(0.0, min(1.0, (k_val - sc_chaser_cnt) / (loop_n - sc_chaser_cnt)))
         realized = sc_chaser_cogs + (sc_non_chaser_cogs * prop)
         carryover = sc_non_chaser_cogs * (1.0 - prop)
         gross = k_val * avg_bid
@@ -2880,56 +2880,73 @@ if stream_calc_open:
         )
     else:
         if sc_mode.startswith("I know my Spots") or sc_mode.startswith("I know my Loop"):
-            ek_stats_zero = _sc_stats(sc_exp_k, 0.0, fee_rate)
-            be_bid_ek = ek_stats_zero["realized"] / (sc_exp_k * be_denom)
-            tgt_bid_ek = ek_stats_zero["realized"] / (sc_exp_k * tgt_denom)
-            be_bid_full = sc_full_cogs / (sc_loop_n * be_denom)
-            tgt_bid_full = sc_full_cogs / (sc_loop_n * tgt_denom)
+            eff_loop_n = int(
+                st.number_input(
+                    "Total Loop Size / Spots (N)",
+                    min_value=max(1, sc_chaser_cnt),
+                    max_value=10000,
+                    value=max(sc_chaser_cnt, sc_loop_n),
+                    step=1,
+                    key="sc_custom_loop_n",
+                    help="Defaults to the sum of your tier counts above, or type any custom loop size (e.g., to test extra spots).",
+                )
+            )
+            if eff_loop_n != sc_loop_n:
+                st.caption(f"Using custom loop size **{eff_loop_n:,} spots** (inventory items entered above: **{sc_loop_n:,}**).")
+            eff_exp_k = max(sc_chaser_cnt, min(eff_loop_n, int(round((sc_chaser_cnt * (eff_loop_n + 1)) / (sc_chaser_cnt + 1)))))
+
+            ek_stats_zero = _sc_stats(eff_exp_k, 0.0, fee_rate, eff_loop_n)
+            be_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * be_denom)
+            tgt_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * tgt_denom)
+            be_bid_full = sc_full_cogs / (eff_loop_n * be_denom)
+            tgt_bid_full = sc_full_cogs / (eff_loop_n * tgt_denom)
             active_bid = tgt_bid_ek
 
-            st.markdown(f"**Expected Stop (`E[k] = Spot #{sc_exp_k:,}`)**")
+            st.markdown(f"**Expected Stop (`E[k] = Spot #{eff_exp_k:,}`)**")
             a1, a2, a3 = st.columns(3)
             a1.metric("Break-Even Avg Bid (E[k])", f"${be_bid_ek:,.2f}")
             a2.metric("Target Avg Bid (E[k])", f"${tgt_bid_ek:,.2f}")
             a3.metric("Realized COGS @ E[k]", f"${ek_stats_zero['realized']:,.2f}")
 
-            st.markdown(f"**Full Sellout (`N = {sc_loop_n:,} spots`)**")
+            st.markdown(f"**Full Sellout (`N = {eff_loop_n:,} spots`)**")
             b1, b2, b3 = st.columns(3)
             b1.metric("Break-Even Avg Bid (Full)", f"${be_bid_full:,.2f}")
             b2.metric("Target Avg Bid (Full)", f"${tgt_bid_full:,.2f}")
             b3.metric("Full-Loop COGS", f"${sc_full_cogs:,.2f}")
         else:
+            eff_loop_n = sc_loop_n
+            eff_exp_k = sc_exp_k
             sc_avg_bid = float(st.number_input("Target Starting / Avg Bid ($)", min_value=0.01, max_value=10000.0, value=5.00, step=0.50, format="%.2f", key="sc_avg_bid"))
             active_bid = sc_avg_bid
             min_k_be = None
             min_k_tgt = None
-            for k_try in range(sc_chaser_cnt, sc_loop_n + 1):
-                st_try = _sc_stats(k_try, sc_avg_bid, fee_rate)
+            for k_try in range(sc_chaser_cnt, eff_loop_n + 1):
+                st_try = _sc_stats(k_try, sc_avg_bid, fee_rate, eff_loop_n)
                 if min_k_be is None and st_try["net"] >= 0:
                     min_k_be = k_try
                 if min_k_tgt is None and st_try["margin_pct"] >= sc_margin_pct:
                     min_k_tgt = k_try
 
             m1, m2, m3 = st.columns(3)
-            m1.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {sc_loop_n} (Loss)")
-            m2.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {sc_loop_n} (Unmet)")
-            m3.metric("Expected Stop Spot E[k]", f"Spot #{sc_exp_k:,}")
+            m1.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {eff_loop_n} (Loss)")
+            m2.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {eff_loop_n} (Unmet)")
+            m3.metric("Expected Stop Spot E[k]", f"Spot #{eff_exp_k:,}")
 
         st.divider()
         st.markdown("**Simulate Stopping Spot (Last Chaser Hit at Spot #)**")
-        if sc_loop_n > sc_chaser_cnt:
+        if eff_loop_n > sc_chaser_cnt:
             sim_k = st.slider(
                 "Stop Spot (k)",
                 min_value=sc_chaser_cnt,
-                max_value=sc_loop_n,
-                value=sc_exp_k,
+                max_value=eff_loop_n,
+                value=min(eff_loop_n, eff_exp_k),
                 step=1,
                 key="sc_sim_k",
             )
         else:
             sim_k = sc_chaser_cnt
 
-        sim = _sc_stats(sim_k, active_bid, fee_rate)
+        sim = _sc_stats(sim_k, active_bid, fee_rate, eff_loop_n)
         st.caption(f"Simulating **Spot #{sim_k:,}** at **${active_bid:,.2f}** avg bid • **{sim['prop'] * 100:.1f}%** of non-chasers pulled")
         s1, s2, s3 = st.columns(3)
         s1.metric("Realized COGS", f"${sim['realized']:,.2f}")
@@ -2942,15 +2959,15 @@ if stream_calc_open:
         s6.metric("Net Profit", f"${sim['net']:,.2f}", f"{sim['margin_pct']:.1f}% margin")
 
         # Compact 3-Row Scenario Table
-        early_k = max(sc_chaser_cnt, min(sc_loop_n, int(round(sc_loop_n * 0.50))))
+        early_k = max(sc_chaser_cnt, min(eff_loop_n, int(round(eff_loop_n * 0.50))))
         scenario_defs = [
             ("Early Stop (50% of Loop)", early_k),
-            ("Expected Avg Stop (E[k])", sc_exp_k),
-            ("Full Sellout (N spots)", sc_loop_n),
+            ("Expected Avg Stop (E[k])", eff_exp_k),
+            ("Full Sellout (N spots)", eff_loop_n),
         ]
         scen_rows = []
         for lbl, k_sc in scenario_defs:
-            sr = _sc_stats(k_sc, active_bid, fee_rate)
+            sr = _sc_stats(k_sc, active_bid, fee_rate, eff_loop_n)
             scen_rows.append(
                 {
                     "Scenario": lbl,
