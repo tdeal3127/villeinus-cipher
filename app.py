@@ -1299,7 +1299,7 @@ if "target_roi_pct" not in st.session_state:
 if "anchor_mode" not in st.session_state:
     st.session_state.anchor_mode = "30-Day Median (Spec Default)"
 if "nav_section" not in st.session_state:
-    st.session_state.nav_section = "Heist Cache"
+    st.session_state.nav_section = "Stream Calculator"
 if "sales_submode" not in st.session_state:
     st.session_state.sales_submode = "Live Sold Comps"
 if "sell_platform" not in st.session_state:
@@ -1391,7 +1391,17 @@ with st.sidebar:
 
     nav = st.session_state.nav_section
 
-    st.subheader("1. Heist Cache")
+    st.subheader("1. Stream Calculator")
+    st.button(
+        "🧮 Stream Calculator",
+        key="nav_stream_calc",
+        type="primary" if nav == "Stream Calculator" else "secondary",
+        use_container_width=True,
+        on_click=lambda: st.session_state.update({"nav_section": "Stream Calculator"}),
+    )
+
+    st.divider()
+    st.subheader("2. Heist Cache")
     st.button(
         "📋 Heist Cache (1,600 List)",
         key="nav_heist_cache",
@@ -1401,23 +1411,13 @@ with st.sidebar:
     )
 
     st.divider()
-    st.subheader("2. Heist Protocol")
+    st.subheader("3. Heist Protocol")
     st.button(
         "Plan a Heist",
         key="nav_heist",
         type="primary" if nav == "Heist Protocol" else "secondary",
         use_container_width=True,
         on_click=lambda: st.session_state.update({"nav_section": "Heist Protocol"}),
-    )
-
-    st.divider()
-    st.subheader("3. Stream Calculator")
-    st.button(
-        "🧮 Stream Calculator",
-        key="nav_stream_calc",
-        type="primary" if nav == "Stream Calculator" else "secondary",
-        use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Stream Calculator"}),
     )
 
     st.divider()
@@ -2996,8 +2996,6 @@ if stream_calc_open:
             ek_stats_zero = _sc_stats(eff_exp_k, 0.0, fee_rate, eff_loop_n)
             be_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * be_denom)
             tgt_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * tgt_denom)
-            be_bid_full = sc_full_cogs / (eff_loop_n * be_denom)
-            tgt_bid_full = sc_full_cogs / (eff_loop_n * tgt_denom)
             active_bid = tgt_bid_ek
 
             st.markdown(f"**Expected Stop (`E[k] = Spot #{eff_exp_k:,}`)**")
@@ -3005,12 +3003,6 @@ if stream_calc_open:
             a1.metric("Break-Even Avg Bid (E[k])", f"${be_bid_ek:,.2f}")
             a2.metric("Target Avg Bid (E[k])", f"${tgt_bid_ek:,.2f}")
             a3.metric("Realized COGS @ E[k]", f"${ek_stats_zero['realized']:,.2f}")
-
-            st.markdown(f"**Full Sellout (`N = {eff_loop_n:,} spots`)**")
-            b1, b2, b3 = st.columns(3)
-            b1.metric("Break-Even Avg Bid (Full)", f"${be_bid_full:,.2f}")
-            b2.metric("Target Avg Bid (Full)", f"${tgt_bid_full:,.2f}")
-            b3.metric("Full-Loop COGS", f"${sc_full_cogs:,.2f}")
         elif is_mode_b:
             active_bid = sc_avg_bid_in
             if solved_tgt_n is None:
@@ -3059,21 +3051,40 @@ if stream_calc_open:
             c6.metric("Full Sellout Net Profit", f"${full_c['net']:,.2f}", f"{full_c['margin_pct']:.1f}% net margin")
 
         st.divider()
-        st.markdown("**Simulate Stopping Spot (Last Chaser Hit at Spot #)**")
-        if eff_loop_n > sc_chaser_cnt:
-            sim_k = st.slider(
-                "Stop Spot (k)",
-                min_value=sc_chaser_cnt,
-                max_value=eff_loop_n,
-                value=min(eff_loop_n, eff_exp_k),
-                step=1,
-                key="sc_sim_k",
+        st.markdown("**Simulate What-If: Stopping Spot & Avg Bid**")
+        sim_c1, sim_c2 = st.columns(2)
+        with sim_c1:
+            if eff_loop_n > sc_chaser_cnt:
+                sim_k = st.slider(
+                    "Stop Spot (k)",
+                    min_value=sc_chaser_cnt,
+                    max_value=eff_loop_n,
+                    value=min(eff_loop_n, eff_exp_k),
+                    step=1,
+                    key="sc_sim_k",
+                )
+            else:
+                sim_k = sc_chaser_cnt
+                st.caption(f"Stop Spot locked at **#{sim_k}** (all spots are chasers).")
+        with sim_c2:
+            bid_min = 0.50
+            bid_max = max(25.00, round(active_bid * 2.5, 0))
+            bid_def = max(bid_min, min(bid_max, round(active_bid, 2)))
+            sim_bid = float(
+                st.slider(
+                    "What-If Avg Bid ($)",
+                    min_value=bid_min,
+                    max_value=bid_max,
+                    value=bid_def,
+                    step=0.25,
+                    format="$%.2f",
+                    key="sc_sim_bid",
+                    help="Slide to test any hypothetical avg bid (e.g., $6.00 or $7.00) alongside the Stop Spot slider.",
+                )
             )
-        else:
-            sim_k = sc_chaser_cnt
 
-        sim = _sc_stats(sim_k, active_bid, fee_rate, eff_loop_n)
-        st.caption(f"Simulating **Spot #{sim_k:,}** at **${active_bid:,.2f}** avg bid • **{sim['prop'] * 100:.1f}%** of non-chasers pulled")
+        sim = _sc_stats(sim_k, sim_bid, fee_rate, eff_loop_n)
+        st.caption(f"Simulating **Spot #{sim_k:,}** at **${sim_bid:,.2f}** avg bid • **{sim['prop'] * 100:.1f}%** of non-chasers pulled")
         s1, s2, s3 = st.columns(3)
         s1.metric("Realized COGS", f"${sim['realized']:,.2f}")
         s2.metric("Carryover Inventory", f"${sim['carryover']:,.2f}")
@@ -3093,7 +3104,7 @@ if stream_calc_open:
         ]
         scen_rows = []
         for lbl, k_sc in scenario_defs:
-            sr = _sc_stats(k_sc, active_bid, fee_rate, eff_loop_n)
+            sr = _sc_stats(k_sc, sim_bid, fee_rate, eff_loop_n)
             scen_rows.append(
                 {
                     "Scenario": lbl,
