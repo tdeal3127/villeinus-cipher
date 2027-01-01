@@ -3052,13 +3052,15 @@ if stream_calc_open:
 
         st.divider()
         st.markdown("**Simulate What-If: Stopping Spot & Avg Bid**")
+        sc_sig = (sc_mode, eff_loop_n, eff_exp_k, round(active_bid, 2))
+        if st.session_state.get("_sc_last_sig") != sc_sig:
+            st.session_state["_sc_last_sig"] = sc_sig
+            st.session_state["sc_sim_k"] = max(sc_chaser_cnt, min(eff_loop_n, eff_exp_k))
+            st.session_state["sc_sim_bid_input"] = max(0.01, round(active_bid, 2))
         sim_c1, sim_c2 = st.columns([1.15, 0.85])
         with sim_c1:
             if eff_loop_n > sc_chaser_cnt:
-                if "sc_sim_k" not in st.session_state:
-                    st.session_state["sc_sim_k"] = min(eff_loop_n, eff_exp_k)
-                else:
-                    st.session_state["sc_sim_k"] = max(sc_chaser_cnt, min(eff_loop_n, int(st.session_state["sc_sim_k"])))
+                st.session_state["sc_sim_k"] = max(sc_chaser_cnt, min(eff_loop_n, int(st.session_state.get("sc_sim_k", eff_exp_k))))
                 kb_minus, kb_slide, kb_plus = st.columns([0.22, 1.56, 0.22], vertical_alignment="bottom")
                 with kb_minus:
                     st.button(
