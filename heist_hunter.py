@@ -1,4 +1,4 @@
-"""Autonomous eBay -> CompSniper -> Discord Deal Hunter for The Cipher.
+"""Autonomous eBay -> CompSniper -> Discord Deal Hunter for The Cypher.
 
 Targets 2017-present NFL Buy It Now singles that comp at $40-$90 (30-day median)
 and can be bought All-In (Price + Shipping + 6% Sales Tax) for >= 15% below comp.
@@ -431,7 +431,7 @@ def send_discord_alert(
                 {"name": "PSA 9 Floor Net", "value": f"**+${est_net:.2f}** ({roi_pct:.1f}% ROI)", "inline": True},
                 {"name": "Verify Links", "value": f"`{base_q}`\n[View Raw Listing ↗]({cand['url']}) • [PSA 9 Comps ↗]({psa9_sold_url}) • [PSA 10 Comps ↗]({psa10_sold_url})", "inline": False},
             ],
-            "footer": {"text": "The Cipher • Autonomous Heist Hunter (Raw→PSA 9 Floor)"},
+            "footer": {"text": "The Cypher • Autonomous Heist Hunter (Raw→PSA 9 Floor)"},
         }
     else:
         if deal_type == "BEST_OFFER":
@@ -455,7 +455,7 @@ def send_discord_alert(
                 {"name": "Est. Net Profit (eBay)", "value": f"**+${est_net:.2f}** ({roi_pct:.1f}% ROI)", "inline": True},
                 {"name": "Comp Query & Verify", "value": f"`{cand['comp_q']}`\n[View Listing ↗]({cand['url']}) • [Verify Sold Comps ↗]({sold_url})", "inline": False},
             ],
-            "footer": {"text": "The Cipher • Autonomous Heist Hunter"},
+            "footer": {"text": "The Cypher • Autonomous Heist Hunter"},
         }
     if cand.get("thumb"):
         embed["thumbnail"] = {"url": cand["thumb"]}
