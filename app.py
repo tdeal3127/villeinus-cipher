@@ -2768,19 +2768,31 @@ if stream_calc_open:
             )
 
     with st.container(border=True):
-        th1, th2 = st.columns([2.2, 1.0])
+        th1, th2, th3 = st.columns([1.8, 1.0, 1.0])
         with th1:
             st.markdown("**Dynamic Tiered Inventory Inputs**")
-            st.caption("Tier 1 sets the **stopping targets** (Chasers — 100% realized when the set ends). Add extra tiers for different pack or single levels.")
+            st.caption("Set your **Total Loop Size** and upper tiers — the **Floor Tier** auto-fills the remaining spots.")
         with th2:
-            sc_num_tiers = int(
+            sc_target_loop_n = int(
                 st.number_input(
-                    "Number of Tiers",
+                    "Total Loop Size (N)",
                     min_value=1,
-                    max_value=10,
-                    value=3,
+                    max_value=10000,
+                    value=55,
                     step=1,
-                    key="sc_num_tiers",
+                    key="sc_target_loop_n",
+                    help="Total number of spots in your surprise set. Floor items auto-calculate to fill the remaining spots.",
+                )
+            )
+        with th3:
+            sc_num_mid_tiers = int(
+                st.number_input(
+                    "Mid Tiers (excl. Chasers & Floor)",
+                    min_value=0,
+                    max_value=8,
+                    value=1,
+                    step=1,
+                    key="sc_num_mid_tiers",
                 )
             )
 
@@ -2792,14 +2804,13 @@ if stream_calc_open:
         with t1c:
             st.metric("Tier 1 Total", f"${sc_chaser_cogs:,.2f}")
 
-        sc_extra_defaults = {
+        sc_mid_defaults = {
             2: ("Mid / Retail Packs", 9, 4.92),
-            3: ("Floor Items", 43, 0.55),
         }
-        sc_non_chaser_cnt = 0
-        sc_non_chaser_cogs = 0.0
-        for tier_idx in range(2, sc_num_tiers + 1):
-            def_lbl, def_cnt, def_unit = sc_extra_defaults.get(tier_idx, (f"Tier {tier_idx} Items", 0, 1.00))
+        sc_mid_cnt_total = 0
+        sc_mid_cogs_total = 0.0
+        for tier_idx in range(2, 2 + sc_num_mid_tiers):
+            def_lbl, def_cnt, def_unit = sc_mid_defaults.get(tier_idx, (f"Tier {tier_idx} Items", 0, 1.00))
             ta, tb, tc, td = st.columns([1.35, 0.85, 0.95, 0.85])
             with ta:
                 st.text_input(f"Tier {tier_idx} Label", value=def_lbl, key=f"sc_t_lbl_{tier_idx}")
@@ -2808,12 +2819,35 @@ if stream_calc_open:
             with tc:
                 t_unit = float(st.number_input("Unit COGS ($)", min_value=0.0, max_value=10000.0, value=def_unit, step=0.25, format="%.2f", key=f"sc_t_unit_{tier_idx}"))
             t_tot = t_cnt * t_unit
-            sc_non_chaser_cnt += t_cnt
-            sc_non_chaser_cogs += t_tot
+            sc_mid_cnt_total += t_cnt
+            sc_mid_cogs_total += t_tot
             with td:
                 st.metric(f"Tier {tier_idx} Total", f"${t_tot:,.2f}")
 
-        sc_loop_n = sc_chaser_cnt + sc_non_chaser_cnt
+        sc_upper_cnt = sc_chaser_cnt + sc_mid_cnt_total
+        sc_floor_cnt = sc_target_loop_n - sc_upper_cnt
+        sc_floor_overflow = sc_floor_cnt < 0
+        sc_floor_cnt_safe = max(0, sc_floor_cnt)
+
+        fa, fb, fc, fd = st.columns([1.35, 0.85, 0.95, 0.85])
+        with fa:
+            st.text_input("Floor Tier Label", value="Floor Items (Auto-Fill)", key="sc_floor_lbl", disabled=True)
+        with fb:
+            st.metric("Auto Floor Spots", f"{sc_floor_cnt_safe:,}")
+        with fc:
+            sc_floor_unit = float(st.number_input("Floor Unit COGS ($)", min_value=0.0, max_value=10000.0, value=0.55, step=0.05, format="%.2f", key="sc_floor_unit"))
+        sc_floor_total = sc_floor_cnt_safe * sc_floor_unit
+        with fd:
+            st.metric("Floor Total", f"${sc_floor_total:,.2f}")
+
+        if sc_floor_overflow:
+            st.error(
+                f"Upper tiers total **{sc_upper_cnt:,} spots**, which exceeds your **Total Loop Size ({sc_target_loop_n:,})**. "
+                f"Increase **Total Loop Size** to at least **{sc_upper_cnt:,}** or lower a tier count."
+            )
+
+        sc_loop_n = max(sc_upper_cnt, sc_target_loop_n)
+        sc_non_chaser_cogs = sc_mid_cogs_total + sc_floor_total
         sc_full_cogs = sc_chaser_cogs + sc_non_chaser_cogs
         sc_exp_k = max(sc_chaser_cnt, min(sc_loop_n, int(round((sc_chaser_cnt * (sc_loop_n + 1)) / (sc_chaser_cnt + 1)))))
 
@@ -2880,20 +2914,8 @@ if stream_calc_open:
         )
     else:
         if sc_mode.startswith("I know my Spots") or sc_mode.startswith("I know my Loop"):
-            eff_loop_n = int(
-                st.number_input(
-                    "Total Loop Size / Spots (N)",
-                    min_value=max(1, sc_chaser_cnt),
-                    max_value=10000,
-                    value=max(sc_chaser_cnt, sc_loop_n),
-                    step=1,
-                    key="sc_custom_loop_n",
-                    help="Defaults to the sum of your tier counts above, or type any custom loop size (e.g., to test extra spots).",
-                )
-            )
-            if eff_loop_n != sc_loop_n:
-                st.caption(f"Using custom loop size **{eff_loop_n:,} spots** (inventory items entered above: **{sc_loop_n:,}**).")
-            eff_exp_k = max(sc_chaser_cnt, min(eff_loop_n, int(round((sc_chaser_cnt * (eff_loop_n + 1)) / (sc_chaser_cnt + 1)))))
+            eff_loop_n = sc_loop_n
+            eff_exp_k = sc_exp_k
 
             ek_stats_zero = _sc_stats(eff_exp_k, 0.0, fee_rate, eff_loop_n)
             be_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * be_denom)
