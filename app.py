@@ -3052,48 +3052,79 @@ if stream_calc_open:
 
         st.divider()
         st.markdown("**Simulate What-If: Stopping Spot & Avg Bid**")
-        sim_c1, sim_c2 = st.columns(2)
+        sim_c1, sim_c2 = st.columns([1.15, 0.85])
         with sim_c1:
             if eff_loop_n > sc_chaser_cnt:
-                sim_k = st.slider(
-                    "Stop Spot (k)",
-                    min_value=sc_chaser_cnt,
-                    max_value=eff_loop_n,
-                    value=min(eff_loop_n, eff_exp_k),
-                    step=1,
-                    key="sc_sim_k",
-                )
+                if "sc_sim_k" not in st.session_state:
+                    st.session_state["sc_sim_k"] = min(eff_loop_n, eff_exp_k)
+                else:
+                    st.session_state["sc_sim_k"] = max(sc_chaser_cnt, min(eff_loop_n, int(st.session_state["sc_sim_k"])))
+                kb_minus, kb_slide, kb_plus = st.columns([0.22, 1.56, 0.22], vertical_alignment="bottom")
+                with kb_minus:
+                    st.button(
+                        "−",
+                        key="sc_sim_k_minus",
+                        use_container_width=True,
+                        on_click=lambda lo=sc_chaser_cnt: st.session_state.update(
+                            {"sc_sim_k": max(lo, int(st.session_state.get("sc_sim_k", lo)) - 1)}
+                        ),
+                    )
+                with kb_slide:
+                    sim_k = st.slider(
+                        "Stop Spot (k)",
+                        min_value=sc_chaser_cnt,
+                        max_value=eff_loop_n,
+                        step=1,
+                        key="sc_sim_k",
+                    )
+                with kb_plus:
+                    st.button(
+                        "+",
+                        key="sc_sim_k_plus",
+                        use_container_width=True,
+                        on_click=lambda hi=eff_loop_n: st.session_state.update(
+                            {"sc_sim_k": min(hi, int(st.session_state.get("sc_sim_k", hi)) + 1)}
+                        ),
+                    )
             else:
                 sim_k = sc_chaser_cnt
                 st.caption(f"Stop Spot locked at **#{sim_k}** (all spots are chasers).")
         with sim_c2:
-            bid_min = 0.50
-            bid_max = max(25.00, round(active_bid * 2.5, 0))
-            bid_def = max(bid_min, min(bid_max, round(active_bid, 2)))
             sim_bid = float(
-                st.slider(
+                st.number_input(
                     "What-If Avg Bid ($)",
-                    min_value=bid_min,
-                    max_value=bid_max,
-                    value=bid_def,
+                    min_value=0.01,
+                    max_value=10000.0,
+                    value=max(0.01, round(active_bid, 2)),
                     step=0.25,
-                    format="$%.2f",
-                    key="sc_sim_bid",
-                    help="Slide to test any hypothetical avg bid (e.g., $6.00 or $7.00) alongside the Stop Spot slider.",
+                    format="%.2f",
+                    key="sc_sim_bid_input",
+                    help="Type any hypothetical avg bid (e.g., 6.00 or 7.25) to test profit & margin.",
                 )
             )
 
         sim = _sc_stats(sim_k, sim_bid, fee_rate, eff_loop_n)
-        st.caption(f"Simulating **Spot #{sim_k:,}** at **${sim_bid:,.2f}** avg bid • **{sim['prop'] * 100:.1f}%** of non-chasers pulled")
-        s1, s2, s3 = st.columns(3)
+        sim_be_k = None
+        for k_try in range(sc_chaser_cnt, eff_loop_n + 1):
+            if _sc_stats(k_try, sim_bid, fee_rate, eff_loop_n)["net"] >= 0:
+                sim_be_k = k_try
+                break
+        be_lbl = f"Spot #{sim_be_k:,}" if sim_be_k is not None else f"Never (> #{eff_loop_n})"
+        st.caption(
+            f"Simulating **Spot #{sim_k:,}** at **${sim_bid:,.2f}** avg bid • "
+            f"**{sim['prop'] * 100:.1f}%** of non-chasers pulled • "
+            f"Break-Even: **{be_lbl}**"
+        )
+        s1, s2, s3, s4 = st.columns(4)
         s1.metric("Realized COGS", f"${sim['realized']:,.2f}")
         s2.metric("Carryover Inventory", f"${sim['carryover']:,.2f}")
         s3.metric("Non-Chasers Pulled", f"{sim['prop'] * 100:.1f}%")
+        s4.metric("Break-Even Spot @ Bid", be_lbl)
 
-        s4, s5, s6 = st.columns(3)
-        s4.metric("Gross Revenue", f"${sim['gross']:,.2f}")
-        s5.metric("TikTok Fees", f"${sim['fees']:,.2f}")
-        s6.metric("Net Profit", f"${sim['net']:,.2f}", f"{sim['margin_pct']:.1f}% margin")
+        s5, s6, s7 = st.columns(3)
+        s5.metric("Gross Revenue", f"${sim['gross']:,.2f}")
+        s6.metric("TikTok Fees", f"${sim['fees']:,.2f}")
+        s7.metric("Net Profit", f"${sim['net']:,.2f}", f"{sim['margin_pct']:.1f}% margin")
 
         # Compact 3-Row Scenario Table
         early_k = max(sc_chaser_cnt, min(eff_loop_n, int(round(eff_loop_n * 0.50))))
