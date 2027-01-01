@@ -2767,23 +2767,57 @@ if stream_calc_open:
                 key="sc_margin_pct",
             )
 
+    fee_rate = float(sc_fee_pct) / 100.0
+    target_margin = float(sc_margin_pct) / 100.0
+    be_denom = 1.0 - fee_rate
+    tgt_denom = 1.0 - fee_rate - target_margin
+
     with st.container(border=True):
+        st.markdown("**Calculation Mode & Dynamic Tiered Inventory Inputs**")
+        sc_mode = st.radio(
+            "Calculation Mode",
+            options=[
+                "I know my Loop / Spots → Solve for Price",
+                "I know my Starting/Avg Bid → Solve for Loop Size & Floor Spots",
+            ],
+            horizontal=True,
+            key="sc_mode",
+        )
+        is_mode_a = sc_mode.startswith("I know my Loop")
+
         th1, th2, th3 = st.columns([1.8, 1.0, 1.0])
         with th1:
-            st.markdown("**Dynamic Tiered Inventory Inputs**")
-            st.caption("Set your **Total Loop Size** and upper tiers — the **Floor Tier** auto-fills the remaining spots.")
+            if is_mode_a:
+                st.caption("Set your **Total Loop Size (N)** and upper tiers — **Floor Items** auto-fill the remaining spots.")
+            else:
+                st.caption("Set your **Starting / Avg Bid ($)** and upper tiers — we solve for the **Total Loop Size (N)** & **Floor Spots** needed.")
         with th2:
-            sc_target_loop_n = int(
-                st.number_input(
-                    "Total Loop Size (N)",
-                    min_value=1,
-                    max_value=10000,
-                    value=55,
-                    step=1,
-                    key="sc_target_loop_n",
-                    help="Total number of spots in your surprise set. Floor items auto-calculate to fill the remaining spots.",
+            if is_mode_a:
+                sc_target_loop_n = int(
+                    st.number_input(
+                        "Total Loop Size (N)",
+                        min_value=1,
+                        max_value=10000,
+                        value=55,
+                        step=1,
+                        key="sc_target_loop_n",
+                        help="Total number of spots in your surprise set. Floor items auto-calculate to fill the remaining spots.",
+                    )
                 )
-            )
+                sc_avg_bid_in = 0.0
+            else:
+                sc_avg_bid_in = float(
+                    st.number_input(
+                        "Target Starting / Avg Bid ($)",
+                        min_value=0.01,
+                        max_value=10000.0,
+                        value=5.00,
+                        step=0.50,
+                        format="%.2f",
+                        key="sc_avg_bid",
+                    )
+                )
+                sc_target_loop_n = 0
         with th3:
             sc_num_mid_tiers = int(
                 st.number_input(
@@ -2825,18 +2859,41 @@ if stream_calc_open:
                 st.metric(f"Tier {tier_idx} Total", f"${t_tot:,.2f}")
 
         sc_upper_cnt = sc_chaser_cnt + sc_mid_cnt_total
-        sc_floor_cnt = sc_target_loop_n - sc_upper_cnt
-        sc_floor_overflow = sc_floor_cnt < 0
-        sc_floor_cnt_safe = max(0, sc_floor_cnt)
 
         fa, fb, fc, fd = st.columns([1.35, 0.85, 0.95, 0.85])
         with fa:
             st.text_input("Floor Tier Label", value="Floor Items (Auto-Fill)", key="sc_floor_lbl", disabled=True)
-        with fb:
-            st.metric("Auto Floor Spots", f"{sc_floor_cnt_safe:,}")
         with fc:
             sc_floor_unit = float(st.number_input("Floor Unit COGS ($)", min_value=0.0, max_value=10000.0, value=0.55, step=0.05, format="%.2f", key="sc_floor_unit"))
+
+        # In Mode B, solve for the Loop Size (N) needed at E[k] given sc_avg_bid_in & sc_floor_unit
+        solved_be_n = None
+        solved_tgt_n = None
+        if not is_mode_a and be_denom > 0 and tgt_denom > 0:
+            for n_try in range(sc_upper_cnt, sc_upper_cnt + 2501):
+                fl_try = n_try - sc_upper_cnt
+                nc_cogs_try = sc_mid_cogs_total + (fl_try * sc_floor_unit)
+                ek_try = max(sc_chaser_cnt, min(n_try, int(round((sc_chaser_cnt * (n_try + 1)) / (sc_chaser_cnt + 1)))))
+                prop_try = ((ek_try - sc_chaser_cnt) / (n_try - sc_chaser_cnt)) if n_try > sc_chaser_cnt else 0.0
+                real_try = sc_chaser_cogs + (nc_cogs_try * prop_try)
+                gross_try = ek_try * sc_avg_bid_in
+                net_try = gross_try * be_denom - real_try
+                marg_try = (net_try / gross_try * 100.0) if gross_try > 0 else 0.0
+                if solved_be_n is None and net_try >= 0:
+                    solved_be_n = n_try
+                if solved_tgt_n is None and marg_try >= sc_margin_pct:
+                    solved_tgt_n = n_try
+                if solved_be_n is not None and solved_tgt_n is not None:
+                    break
+            sc_target_loop_n = solved_tgt_n if solved_tgt_n is not None else (solved_be_n if solved_be_n is not None else sc_upper_cnt)
+
+        sc_floor_cnt = sc_target_loop_n - sc_upper_cnt
+        sc_floor_overflow = is_mode_a and sc_floor_cnt < 0
+        sc_floor_cnt_safe = max(0, sc_floor_cnt)
         sc_floor_total = sc_floor_cnt_safe * sc_floor_unit
+
+        with fb:
+            st.metric("Auto Floor Spots", f"{sc_floor_cnt_safe:,}")
         with fd:
             st.metric("Floor Total", f"${sc_floor_total:,.2f}")
 
@@ -2853,7 +2910,7 @@ if stream_calc_open:
 
         st.divider()
         sm1, sm2, sm3 = st.columns(3)
-        sm1.metric("Total Loop Size (N)", f"{sc_loop_n:,} spots")
+        sm1.metric("Total Loop Size (N)" if is_mode_a else "Solved Loop Size (N)", f"{sc_loop_n:,} spots")
         sm2.metric("Max Full-Loop COGS", f"${sc_full_cogs:,.2f}")
         sm3.metric("Expected Stop Spot E[k]", f"Spot #{sc_exp_k:,}", help="Order-statistic formula: round(C * (N + 1) / (C + 1))")
 
@@ -2888,21 +2945,6 @@ if stream_calc_open:
             "margin_pct": margin_pct,
         }
 
-    sc_mode = st.radio(
-        "Calculation Mode",
-        options=[
-            "I know my Loop / Spots → Solve for Price",
-            "I know my Starting/Avg Bid → Solve for Spots / Stop Point",
-        ],
-        horizontal=True,
-        key="sc_mode",
-    )
-
-    fee_rate = float(sc_fee_pct) / 100.0
-    target_margin = float(sc_margin_pct) / 100.0
-    be_denom = 1.0 - fee_rate
-    tgt_denom = 1.0 - fee_rate - target_margin
-
     if sc_full_cogs <= 0:
         st.warning("Enter inventory COGS greater than **$0.00** to calculate.")
     elif be_denom <= 0:
@@ -2913,10 +2955,9 @@ if stream_calc_open:
             "which must be strictly less than **100%** to solve for a profitable price or stop point."
         )
     else:
-        if sc_mode.startswith("I know my Spots") or sc_mode.startswith("I know my Loop"):
-            eff_loop_n = sc_loop_n
-            eff_exp_k = sc_exp_k
-
+        eff_loop_n = sc_loop_n
+        eff_exp_k = sc_exp_k
+        if is_mode_a:
             ek_stats_zero = _sc_stats(eff_exp_k, 0.0, fee_rate, eff_loop_n)
             be_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * be_denom)
             tgt_bid_ek = ek_stats_zero["realized"] / (eff_exp_k * tgt_denom)
@@ -2936,23 +2977,31 @@ if stream_calc_open:
             b2.metric("Target Avg Bid (Full)", f"${tgt_bid_full:,.2f}")
             b3.metric("Full-Loop COGS", f"${sc_full_cogs:,.2f}")
         else:
-            eff_loop_n = sc_loop_n
-            eff_exp_k = sc_exp_k
-            sc_avg_bid = float(st.number_input("Target Starting / Avg Bid ($)", min_value=0.01, max_value=10000.0, value=5.00, step=0.50, format="%.2f", key="sc_avg_bid"))
-            active_bid = sc_avg_bid
+            active_bid = sc_avg_bid_in
+            if solved_tgt_n is None:
+                st.warning(
+                    f"At **${active_bid:,.2f}** avg bid and **${sc_floor_unit:,.2f}** floor COGS, "
+                    f"even a **{sc_upper_cnt + 2500:,}-spot** loop doesn't reach **{sc_margin_pct}%** net margin. "
+                    "Raise your avg bid or lower floor/chaser COGS."
+                )
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Break-Even Loop Size (E[k])", f"{solved_be_n:,} spots" if solved_be_n is not None else "Unreachable")
+            m2.metric("Target Margin Loop Size (E[k])", f"{solved_tgt_n:,} spots" if solved_tgt_n is not None else "Unreachable")
+            m3.metric("Auto Floor Spots Needed", f"{sc_floor_cnt_safe:,}")
+
             min_k_be = None
             min_k_tgt = None
             for k_try in range(sc_chaser_cnt, eff_loop_n + 1):
-                st_try = _sc_stats(k_try, sc_avg_bid, fee_rate, eff_loop_n)
+                st_try = _sc_stats(k_try, active_bid, fee_rate, eff_loop_n)
                 if min_k_be is None and st_try["net"] >= 0:
                     min_k_be = k_try
                 if min_k_tgt is None and st_try["margin_pct"] >= sc_margin_pct:
                     min_k_tgt = k_try
 
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {eff_loop_n} (Loss)")
-            m2.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {eff_loop_n} (Unmet)")
-            m3.metric("Expected Stop Spot E[k]", f"Spot #{eff_exp_k:,}")
+            m4, m5, m6 = st.columns(3)
+            m4.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {eff_loop_n}")
+            m5.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {eff_loop_n}")
+            m6.metric("Expected Stop Spot E[k]", f"Spot #{eff_exp_k:,}")
 
         st.divider()
         st.markdown("**Simulate Stopping Spot (Last Chaser Hit at Spot #)**")
