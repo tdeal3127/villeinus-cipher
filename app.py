@@ -1411,7 +1411,17 @@ with st.sidebar:
     )
 
     st.divider()
-    st.subheader("3. PSA Cert # Slab Scanner")
+    st.subheader("3. Stream Calculator")
+    st.button(
+        "🧮 Stream Calculator",
+        key="nav_stream_calc",
+        type="primary" if nav == "Stream Calculator" else "secondary",
+        use_container_width=True,
+        on_click=lambda: st.session_state.update({"nav_section": "Stream Calculator"}),
+    )
+
+    st.divider()
+    st.subheader("4. PSA Cert # Slab Scanner")
     psa_cert_input = st.text_input(
         "Verify PSA Cert # (e.g. 100855050)",
         placeholder="Enter 8-9 digit Cert #...",
@@ -1432,7 +1442,7 @@ with st.sidebar:
                     st.caption(f"💰 **{mh['source']}:** \\${mh['price']} ({mh['date']}) — {mh['title']}")
 
     st.divider()
-    st.subheader("4. Centering Checker")
+    st.subheader("5. Centering Checker")
     st.button(
         "📐 Centering Checker",
         key="nav_centering",
@@ -1442,7 +1452,7 @@ with st.sidebar:
     )
 
     st.divider()
-    st.subheader("5. Sales Data")
+    st.subheader("6. Sales Data")
     st.button(
         "📊 Sales Data",
         key="nav_sales",
@@ -1459,23 +1469,13 @@ with st.sidebar:
         )
 
     st.divider()
-    st.subheader("6. Targets")
+    st.subheader("7. Targets")
     st.button(
         "Buy Targets",
         key="nav_targets",
         type="primary" if nav == "Targets" else "secondary",
         use_container_width=True,
         on_click=lambda: st.session_state.update({"nav_section": "Targets"}),
-    )
-
-    st.divider()
-    st.subheader("7. Stream Calculator")
-    st.button(
-        "🧮 Stream Calculator",
-        key="nav_stream_calc",
-        type="primary" if nav == "Stream Calculator" else "secondary",
-        use_container_width=True,
-        on_click=lambda: st.session_state.update({"nav_section": "Stream Calculator"}),
     )
 
     centering_open = nav == "Centering Checker"
@@ -2734,28 +2734,18 @@ if stream_calc_open:
     import math
 
     st.markdown(
-        brand_heading(ICON_TIER1, "Stream Calculator — Profit & Format Planner", size_rem=1.22, icon_px=28),
+        brand_heading(ICON_TIER1, "Stream Calculator — 3-Tier COGS & Stopping Targets", size_rem=1.22, icon_px=28),
         unsafe_allow_html=True,
     )
     st.caption(
-        "Two-way live-stream & surprise-set break calculator: solve for **Avg Bid** when you know your **Spots**, "
-        "or solve for **Spots** when you know your **Target Bid** (0 API tokens)."
+        "Models real surprise-set stopping rules where the set ends as soon as all **Chasers** are pulled — "
+        "accounting for realized COGS and carryover inventory (0 API tokens)."
     )
 
     with st.container(border=True):
-        sc1, sc2, sc3 = st.columns(3)
-        with sc1:
-            sc_cogs = st.number_input(
-                "Total Inventory Cost / COGS ($)",
-                min_value=0.0,
-                max_value=100000.0,
-                value=150.0,
-                step=5.0,
-                format="%.2f",
-                key="sc_cogs",
-                help="Packs/boxes + Vault Chaser cards + supplies.",
-            )
-        with sc2:
+        st.markdown("**Fees & Profit Target**")
+        fc1, fc2 = st.columns(2)
+        with fc1:
             sc_fee_pct = st.number_input(
                 "Effective Fee Rate (%)",
                 min_value=0.0,
@@ -2767,7 +2757,7 @@ if stream_calc_open:
                 help="Default 6.0% TikTok Shop Collectibles/Trading Cards referral fee. Pre-owned is 5%; sellers often buffer to 8%–9.5% if running promotions.",
             )
             st.caption("Pre-owned is 5%; buffer 8%–9.5% if running promos.")
-        with sc3:
+        with fc2:
             sc_margin_pct = st.slider(
                 "Target Net Margin (%)",
                 min_value=5,
@@ -2776,6 +2766,45 @@ if stream_calc_open:
                 step=1,
                 key="sc_margin_pct",
             )
+
+    with st.container(border=True):
+        st.markdown("**3-Tier Inventory Inputs**")
+        t1a, t1b, t1c = st.columns([1.0, 1.2, 1.0])
+        with t1a:
+            sc_chaser_cnt = int(st.number_input("Tier 1: Chasers (Count)", min_value=1, max_value=500, value=3, step=1, key="sc_chaser_cnt"))
+        with t1b:
+            sc_chaser_cogs = float(st.number_input("Total Chaser COGS ($)", min_value=0.0, max_value=100000.0, value=130.00, step=5.0, format="%.2f", key="sc_chaser_cogs", help="100% of this COGS is always realized when the set stops."))
+        with t1c:
+            st.metric("Tier 1 Total", f"${sc_chaser_cogs:,.2f}")
+
+        t2a, t2b, t2c = st.columns([1.0, 1.2, 1.0])
+        with t2a:
+            sc_mid_cnt = int(st.number_input("Tier 2: Mid / Packs (Count)", min_value=0, max_value=5000, value=9, step=1, key="sc_mid_cnt"))
+        with t2b:
+            sc_mid_unit = float(st.number_input("Mid Unit COGS ($)", min_value=0.0, max_value=10000.0, value=4.92, step=0.25, format="%.2f", key="sc_mid_unit"))
+        sc_mid_total = sc_mid_cnt * sc_mid_unit
+        with t2c:
+            st.metric("Tier 2 Total", f"${sc_mid_total:,.2f}")
+
+        t3a, t3b, t3c = st.columns([1.0, 1.2, 1.0])
+        with t3a:
+            sc_floor_cnt = int(st.number_input("Tier 3: Floor Items (Count)", min_value=0, max_value=10000, value=43, step=1, key="sc_floor_cnt"))
+        with t3b:
+            sc_floor_unit = float(st.number_input("Floor Unit COGS ($)", min_value=0.0, max_value=10000.0, value=0.55, step=0.05, format="%.2f", key="sc_floor_unit"))
+        sc_floor_total = sc_floor_cnt * sc_floor_unit
+        with t3c:
+            st.metric("Tier 3 Total", f"${sc_floor_total:,.2f}")
+
+        sc_loop_n = sc_chaser_cnt + sc_mid_cnt + sc_floor_cnt
+        sc_non_chaser_cogs = sc_mid_total + sc_floor_total
+        sc_full_cogs = sc_chaser_cogs + sc_non_chaser_cogs
+        sc_exp_k = max(sc_chaser_cnt, min(sc_loop_n, int(round((sc_chaser_cnt * (sc_loop_n + 1)) / (sc_chaser_cnt + 1)))))
+
+        st.divider()
+        sm1, sm2, sm3 = st.columns(3)
+        sm1.metric("Total Loop Size (N)", f"{sc_loop_n:,} spots")
+        sm2.metric("Max Full-Loop COGS", f"${sc_full_cogs:,.2f}")
+        sm3.metric("Expected Stop Spot E[k]", f"Spot #{sc_exp_k:,}", help="Order-statistic formula: round(C * (N + 1) / (C + 1))")
 
     with st.expander("Optional Buyer-Appeal Check (Chaser & Floor Values)", expanded=False):
         ba1, ba2, ba3 = st.columns(3)
@@ -2786,11 +2815,33 @@ if stream_calc_open:
         with ba3:
             sc_floor_val = st.number_input("Floor Value ($)", min_value=0.0, max_value=50000.0, value=0.0, step=1.0, format="%.2f", key="sc_floor_val", help="Cheapest item a buyer can walk away with.")
 
+    def _sc_stats(k_val: int, avg_bid: float, fee_r: float) -> dict:
+        if sc_loop_n <= sc_chaser_cnt:
+            prop = 0.0
+        else:
+            prop = max(0.0, min(1.0, (k_val - sc_chaser_cnt) / (sc_loop_n - sc_chaser_cnt)))
+        realized = sc_chaser_cogs + (sc_non_chaser_cogs * prop)
+        carryover = sc_non_chaser_cogs * (1.0 - prop)
+        gross = k_val * avg_bid
+        fees = gross * fee_r
+        net = gross - fees - realized
+        margin_pct = (net / gross * 100.0) if gross > 0 else 0.0
+        return {
+            "k": k_val,
+            "prop": prop,
+            "realized": realized,
+            "carryover": carryover,
+            "gross": gross,
+            "fees": fees,
+            "net": net,
+            "margin_pct": margin_pct,
+        }
+
     sc_mode = st.radio(
         "Calculation Mode",
         options=[
-            "I know my Spots → Solve for Price",
-            "I know my Starting/Avg Bid → Solve for Spots",
+            "I know my Loop / Spots → Solve for Price",
+            "I know my Starting/Avg Bid → Solve for Spots / Stop Point",
         ],
         horizontal=True,
         key="sc_mode",
@@ -2801,77 +2852,138 @@ if stream_calc_open:
     be_denom = 1.0 - fee_rate
     tgt_denom = 1.0 - fee_rate - target_margin
 
-    if sc_cogs <= 0:
-        st.warning("Enter a **Total Inventory Cost / COGS ($)** greater than $0.00 to calculate.")
+    if sc_full_cogs <= 0:
+        st.warning("Enter inventory COGS greater than **$0.00** to calculate.")
     elif be_denom <= 0:
         st.error("Effective Fee Rate must be less than **100%**.")
     elif tgt_denom <= 0:
         st.error(
             f"**Fee Rate ({sc_fee_pct:.1f}%) + Target Net Margin ({sc_margin_pct}%) = {sc_fee_pct + sc_margin_pct:.1f}%**, "
-            "which must be strictly less than **100%** to solve for a profitable price or spot count."
+            "which must be strictly less than **100%** to solve for a profitable price or stop point."
         )
     else:
-        target_bid_for_check = 0.0
-        if sc_mode.startswith("I know my Spots"):
-            sc_spots = int(st.number_input("Total Number of Spots", min_value=1, max_value=10000, value=55, step=1, key="sc_spots"))
-            be_avg_bid = sc_cogs / (sc_spots * be_denom)
-            tgt_avg_bid = sc_cogs / (sc_spots * tgt_denom)
-            be_gross = be_avg_bid * sc_spots
-            tgt_gross = tgt_avg_bid * sc_spots
-            exp_net = tgt_gross * be_denom - sc_cogs
-            sugg_start = max(1.0, math.floor((tgt_avg_bid * 0.85) * 2.0) / 2.0)
-            target_bid_for_check = tgt_avg_bid
+        if sc_mode.startswith("I know my Spots") or sc_mode.startswith("I know my Loop"):
+            ek_stats_zero = _sc_stats(sc_exp_k, 0.0, fee_rate)
+            be_bid_ek = ek_stats_zero["realized"] / (sc_exp_k * be_denom)
+            tgt_bid_ek = ek_stats_zero["realized"] / (sc_exp_k * tgt_denom)
+            be_bid_full = sc_full_cogs / (sc_loop_n * be_denom)
+            tgt_bid_full = sc_full_cogs / (sc_loop_n * tgt_denom)
+            active_bid = tgt_bid_ek
+
+            st.markdown(f"**Expected Stop (`E[k] = Spot #{sc_exp_k:,}`)**")
+            a1, a2, a3 = st.columns(3)
+            a1.metric("Break-Even Avg Bid (E[k])", f"${be_bid_ek:,.2f}")
+            a2.metric("Target Avg Bid (E[k])", f"${tgt_bid_ek:,.2f}")
+            a3.metric("Realized COGS @ E[k]", f"${ek_stats_zero['realized']:,.2f}")
+
+            st.markdown(f"**Full Sellout (`N = {sc_loop_n:,} spots`)**")
+            b1, b2, b3 = st.columns(3)
+            b1.metric("Break-Even Avg Bid (Full)", f"${be_bid_full:,.2f}")
+            b2.metric("Target Avg Bid (Full)", f"${tgt_bid_full:,.2f}")
+            b3.metric("Full-Loop COGS", f"${sc_full_cogs:,.2f}")
+        else:
+            sc_avg_bid = float(st.number_input("Target Starting / Avg Bid ($)", min_value=0.01, max_value=10000.0, value=5.00, step=0.50, format="%.2f", key="sc_avg_bid"))
+            active_bid = sc_avg_bid
+            min_k_be = None
+            min_k_tgt = None
+            for k_try in range(sc_chaser_cnt, sc_loop_n + 1):
+                st_try = _sc_stats(k_try, sc_avg_bid, fee_rate)
+                if min_k_be is None and st_try["net"] >= 0:
+                    min_k_be = k_try
+                if min_k_tgt is None and st_try["margin_pct"] >= sc_margin_pct:
+                    min_k_tgt = k_try
 
             m1, m2, m3 = st.columns(3)
-            m1.metric("Break-Even Avg Bid", f"${be_avg_bid:,.2f}")
-            m2.metric("Target Avg Bid", f"${tgt_avg_bid:,.2f}")
-            m3.metric("Suggested Starting Bid", f"${sugg_start:,.2f}", help="~85% of Target Avg Bid (rounded to nearest $0.50)")
+            m1.metric("Min Stop Spot to Break Even", f"Spot #{min_k_be:,}" if min_k_be is not None else f"> {sc_loop_n} (Loss)")
+            m2.metric("Min Stop Spot for Target Margin", f"Spot #{min_k_tgt:,}" if min_k_tgt is not None else f"> {sc_loop_n} (Unmet)")
+            m3.metric("Expected Stop Spot E[k]", f"Spot #{sc_exp_k:,}")
 
-            m4, m5, m6 = st.columns(3)
-            m4.metric("Break-Even Gross Revenue", f"${be_gross:,.2f}")
-            m5.metric("Target Gross Revenue", f"${tgt_gross:,.2f}")
-            m6.metric("Expected Net Profit", f"${exp_net:,.2f}", f"{sc_margin_pct}% margin")
+        st.divider()
+        st.markdown("**Simulate Stopping Spot (Last Chaser Hit at Spot #)**")
+        if sc_loop_n > sc_chaser_cnt:
+            sim_k = st.slider(
+                "Stop Spot (k)",
+                min_value=sc_chaser_cnt,
+                max_value=sc_loop_n,
+                value=sc_exp_k,
+                step=1,
+                key="sc_sim_k",
+            )
         else:
-            sc_avg_bid = st.number_input("Target Starting / Avg Bid ($)", min_value=0.01, max_value=10000.0, value=5.00, step=0.50, format="%.2f", key="sc_avg_bid")
-            min_spots_be = int(math.ceil(sc_cogs / (sc_avg_bid * be_denom)))
-            spots_target = int(math.ceil(sc_cogs / (sc_avg_bid * tgt_denom)))
-            actual_gross = spots_target * sc_avg_bid
-            actual_net = actual_gross * be_denom - sc_cogs
-            actual_margin = (actual_net / actual_gross * 100.0) if actual_gross > 0 else 0.0
-            target_bid_for_check = sc_avg_bid
+            sim_k = sc_chaser_cnt
 
-            m1, m2 = st.columns(2)
-            m1.metric("Min Spots to Break Even", f"{min_spots_be:,}")
-            m2.metric("Spots Needed for Target Margin", f"{spots_target:,}")
+        sim = _sc_stats(sim_k, active_bid, fee_rate)
+        st.caption(f"Simulating **Spot #{sim_k:,}** at **${active_bid:,.2f}** avg bid • **{sim['prop'] * 100:.1f}%** of non-chasers pulled")
+        s1, s2, s3 = st.columns(3)
+        s1.metric("Realized COGS", f"${sim['realized']:,.2f}")
+        s2.metric("Carryover Inventory", f"${sim['carryover']:,.2f}")
+        s3.metric("Non-Chasers Pulled", f"{sim['prop'] * 100:.1f}%")
 
-            m3, m4, m5 = st.columns(3)
-            m3.metric("Gross Revenue @ Target Spots", f"${actual_gross:,.2f}")
-            m4.metric("Actual Net Profit", f"${actual_net:,.2f}")
-            m5.metric("Actual Net Margin", f"{actual_margin:.1f}%")
+        s4, s5, s6 = st.columns(3)
+        s4.metric("Gross Revenue", f"${sim['gross']:,.2f}")
+        s5.metric("TikTok Fees", f"${sim['fees']:,.2f}")
+        s6.metric("Net Profit", f"${sim['net']:,.2f}", f"{sim['margin_pct']:.1f}% margin")
+
+        # Compact 3-Row Scenario Table
+        early_k = max(sc_chaser_cnt, min(sc_loop_n, int(round(sc_loop_n * 0.50))))
+        scenario_defs = [
+            ("Early Stop (50% of Loop)", early_k),
+            ("Expected Avg Stop (E[k])", sc_exp_k),
+            ("Full Sellout (N spots)", sc_loop_n),
+        ]
+        scen_rows = []
+        for lbl, k_sc in scenario_defs:
+            sr = _sc_stats(k_sc, active_bid, fee_rate)
+            scen_rows.append(
+                {
+                    "Scenario": lbl,
+                    "Stop Spot (k)": f"#{k_sc}",
+                    "Non-Chasers Pulled": f"{sr['prop'] * 100:.1f}%",
+                    "Realized COGS": round(sr["realized"], 2),
+                    "Carryover ($)": round(sr["carryover"], 2),
+                    "Gross Revenue": round(sr["gross"], 2),
+                    "Fees ($)": round(sr["fees"], 2),
+                    "Net Profit": round(sr["net"], 2),
+                    "Net Margin": f"{sr['margin_pct']:.1f}%",
+                }
+            )
+        st.markdown("**Scenario Comparison**")
+        st.dataframe(
+            pd.DataFrame(scen_rows),
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Realized COGS": st.column_config.NumberColumn("Realized COGS", format="$%.2f"),
+                "Carryover ($)": st.column_config.NumberColumn("Carryover", format="$%.2f"),
+                "Gross Revenue": st.column_config.NumberColumn("Gross Revenue", format="$%.2f"),
+                "Fees ($)": st.column_config.NumberColumn("Fees", format="$%.2f"),
+                "Net Profit": st.column_config.NumberColumn("Net Profit", format="$%.2f"),
+            },
+        )
 
         # Optional Buyer-Appeal Check
-        if target_bid_for_check > 0 and (sc_top_chaser > 0 or sc_avg_chaser > 0 or sc_floor_val > 0):
+        if active_bid > 0 and (sc_top_chaser > 0 or sc_avg_chaser > 0 or sc_floor_val > 0):
             with st.container(border=True):
                 st.markdown("**🎯 Buyer Appeal Check**")
                 appeal_notes = []
                 if sc_top_chaser > 0:
-                    mult = sc_top_chaser / target_bid_for_check
+                    mult = sc_top_chaser / active_bid
                     if mult >= 8.0:
-                        appeal_notes.append(f"✅ **Strong Top Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is **{mult:.1f}×** your target avg bid (**${target_bid_for_check:,.2f}**).")
+                        appeal_notes.append(f"✅ **Strong Top Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is **{mult:.1f}×** your avg bid (**${active_bid:,.2f}**).")
                     elif mult >= 4.0:
-                        appeal_notes.append(f"ℹ️ **Solid Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is **{mult:.1f}×** your target avg bid (**${target_bid_for_check:,.2f}**).")
+                        appeal_notes.append(f"ℹ️ **Solid Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is **{mult:.1f}×** your avg bid (**${active_bid:,.2f}**).")
                     else:
-                        appeal_notes.append(f"⚠️ **Weak Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is only **{mult:.1f}×** your target avg bid (**${target_bid_for_check:,.2f}**). Viewers usually want bigger upside.")
+                        appeal_notes.append(f"⚠️ **Weak Chaser Hook:** Top chaser (**${sc_top_chaser:,.2f}**) is only **{mult:.1f}×** your avg bid (**${active_bid:,.2f}**).")
                 if sc_avg_chaser > 0:
-                    appeal_notes.append(f"• **Chaser Tier Avg:** **${sc_avg_chaser:,.2f}** ({sc_avg_chaser / target_bid_for_check:.1f}× avg bid).")
+                    appeal_notes.append(f"• **Chaser Tier Avg:** **${sc_avg_chaser:,.2f}** ({sc_avg_chaser / active_bid:.1f}× avg bid).")
                 if sc_floor_val > 0:
-                    floor_ratio = target_bid_for_check / sc_floor_val
+                    floor_ratio = active_bid / sc_floor_val
                     if floor_ratio > 3.0:
-                        appeal_notes.append(f"⚠️ **Wide Floor Gap:** Target avg bid (**${target_bid_for_check:,.2f}**) is **{floor_ratio:.1f}×** your floor (**${sc_floor_val:,.2f}**). Consider raising floor value or adding more mid-tier hits.")
+                        appeal_notes.append(f"⚠️ **Wide Floor Gap:** Avg bid (**${active_bid:,.2f}**) is **{floor_ratio:.1f}×** your floor (**${sc_floor_val:,.2f}**).")
                     elif floor_ratio > 1.8:
-                        appeal_notes.append(f"ℹ️ **Moderate Floor Gap:** Target avg bid (**${target_bid_for_check:,.2f}**) is **{floor_ratio:.1f}×** your floor (**${sc_floor_val:,.2f}**).")
+                        appeal_notes.append(f"ℹ️ **Moderate Floor Gap:** Avg bid (**${active_bid:,.2f}**) is **{floor_ratio:.1f}×** your floor (**${sc_floor_val:,.2f}**).")
                     else:
-                        appeal_notes.append(f"✅ **Strong Floor:** Target avg bid (**${target_bid_for_check:,.2f}**) is close to your floor (**${sc_floor_val:,.2f}**, {floor_ratio:.1f}×).")
+                        appeal_notes.append(f"✅ **Strong Floor:** Avg bid (**${active_bid:,.2f}**) is close to your floor (**${sc_floor_val:,.2f}**, {floor_ratio:.1f}×).")
                 for line in appeal_notes:
                     st.markdown(line)
 
